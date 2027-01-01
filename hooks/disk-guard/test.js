@@ -115,8 +115,11 @@ test('removal takes out the guard and nothing else', () => {
   const file = path.join(temp(), 'settings.json');
   const before = JSON.parse(fs.readFileSync(path.join(repo, '.claude/settings.json'), 'utf8'));
   fs.writeFileSync(file, JSON.stringify(before));
-  const run = spawnSync(process.execPath, [path.join(__dirname, 'remove.js'), file], { encoding: 'utf8' });
+  const folder = path.dirname(file);
+  fs.mkdirSync(path.join(folder, '.claude'));
+  fs.renameSync(file, path.join(folder, '.claude', 'settings.json'));
+  const run = spawnSync(process.execPath, [path.join(repo, 'compat/install.js'), 'disk-guard', folder, '--remove'], { encoding: 'utf8' });
   assert.strictEqual(run.status, 0, run.stderr);
   const { PreToolUse, ...others } = before.hooks;
-  assert.deepStrictEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { ...before, hooks: others });
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(folder, '.claude', 'settings.json'), 'utf8')), { ...before, hooks: others });
 });

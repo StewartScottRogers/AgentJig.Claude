@@ -33,10 +33,10 @@ Delete the file to turn it on again. It works from the next command.
 ## Remove it
 
 ```
-node hooks/disk-guard/remove.js .claude/settings.json
+node compat/install.js disk-guard <project folder> --remove
 ```
 
-Then delete `hooks/disk-guard/`, and `compat/` if no other tool uses it.
+Run from AgentJig.Claude, it also deletes the files it copied.
 
 ## When it breaks
 

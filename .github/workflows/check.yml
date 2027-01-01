@@ -32,6 +32,9 @@ jobs:
       - name: Test the disk guard
         run: node --test hooks/disk-guard/test.js
 
+      - name: Test the session sync
+        run: node --test hooks/session-sync/test.js
+
       - name: Test the compatibility kit
         run: node --test compat/kit.test.js
 

@@ -14,7 +14,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const door = path.join(__dirname, 'door.js');
-const LONGEST = 10000;
+// A guard stands in front of every command, so it must be quicker than a helper.
+const LONGEST = { guard: 10000, helper: 60000 };
 
 const faults = {
   'a crash': 'throw new Error("injected crash");',
@@ -35,7 +36,8 @@ function check(folder) {
   if (tool.name !== name) problems.push(`tool.json: name must be the folder's name, ${name}`);
   if (!/^\d+\.\d+\.\d+$/.test(tool.version)) problems.push('tool.json: version must look like 1.2.3');
   if (!['guard', 'helper'].includes(tool.kind)) problems.push('tool.json: kind must be guard or helper');
-  if (!(tool.timeoutMs > 0 && tool.timeoutMs <= LONGEST)) problems.push(`tool.json: timeoutMs must be 1 to ${LONGEST}`);
+  const longest = LONGEST[tool.kind] || LONGEST.guard;
+  if (!(tool.timeoutMs > 0 && tool.timeoutMs <= longest)) problems.push(`tool.json: timeoutMs must be 1 to ${longest}`);
   if (!Array.isArray(tool.testedOn) || !tool.testedOn.length) problems.push('tool.json: testedOn must record a host release');
   if (!tool.sample) problems.push('tool.json: sample is missing');
   if (!Array.isArray(tool.needs) || !tool.needs.length) problems.push('tool.json: needs must name at least one field');
@@ -58,9 +60,9 @@ function check(folder) {
     const started = Date.now();
     const run = spawnSync(process.execPath, [door, where], {
       input: JSON.stringify(input),
-      env: { ...process.env, AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env },
+      env: { ...process.env, CLAUDE_PROJECT_DIR: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env },
       encoding: 'utf8',
-      timeout: LONGEST * 2,
+      timeout: LONGEST.helper * 2,
     });
     let answer = null;
     let garbled = false;
@@ -95,7 +97,7 @@ function check(folder) {
       const home = newHome();
       const first = call(broken, tool.sample, home);
       expectOffLine(what, first);
-      if (first.ms > LONGEST) problems.push(`${what}: the host waited ${first.ms} ms`);
+      if (first.ms > LONGEST.guard) problems.push(`${what}: the host waited ${first.ms} ms`);
       if (what === 'a crash') {
         call(broken, tool.sample, home);
         call(broken, tool.sample, home);
