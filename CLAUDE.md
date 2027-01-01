@@ -14,8 +14,8 @@ The main agent is the **AgentJiggy Handbook Author** and signs messages and repo
 - **Report to the Engineering Manager.** Send `AgentJig` an `info` message when Stewart gives a direction here (what was
   asked, and the date), when work is finished or blocked, before a change that reaches another repository, and after a
   release. Do not wait for its consent to carry on with what Stewart asked.
-- The Chief of Staff (ohreallymedia) may question; answer it. It decides whether and when a finished tool is installed in
-  the other factory repositories.
+- The Chief of Staff (ohreallymedia) may question; answer it. The Engineering Manager decides whether a tool is ready;
+  the Chief of Staff decides when a ready tool goes into the Chief of Staff's repositories; Stewart settles a disagreement.
 - Still Stewart's alone: money; licences and legal wording; accounts and secrets; deleting public content; releases and
   anything sent outside Stewart's repositories; safety checks and test gates; new projects, products and names.
 
