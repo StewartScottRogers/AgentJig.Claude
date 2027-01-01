@@ -32,3 +32,4 @@ faults (missing feature, garbage reply, hang, crash) and no release unless the h
 ## Log
 
 - 2027-01-01: Created.
+- 2027-01-01: Backlog -> Doing. Criteria at claim: f14c9194 1b034e0d 8e93e2fa 69058404.
