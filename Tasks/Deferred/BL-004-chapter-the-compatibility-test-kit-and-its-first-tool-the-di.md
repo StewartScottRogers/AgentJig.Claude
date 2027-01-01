@@ -32,3 +32,4 @@ in both (its `Gap/Findings/`).
 
 - 2027-01-01: Created.
 - 2027-01-01: Backlog -> Deferred. A chapter waits until the factory has used the tool; on 2027-01-01 only AgentJig.Claude had, since that day.
+- 2027-01-01: Engineering Manager: the Chief of Staff installed the disk guard in ohreallymedia today; 12 tests pass there. Not yet seen to act in a live session, so no real use is recorded.
