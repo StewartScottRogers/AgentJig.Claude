@@ -4,22 +4,13 @@ A Claude Code `PreToolUse` hook that refuses to start a big build or image pull 
 
 ## Put it in a project
 
-Copy `compat/` and `hooks/disk-guard/`, and add to `.claude/settings.json`:
+From AgentJig.Claude:
 
-```json
-"PreToolUse": [
-  {
-    "matcher": "Bash|PowerShell|Monitor",
-    "hooks": [
-      {
-        "type": "command",
-        "command": "node \"$CLAUDE_PROJECT_DIR/compat/door.js\" \"$CLAUDE_PROJECT_DIR/hooks/disk-guard\"",
-        "timeout": 15
-      }
-    ]
-  }
-]
 ```
+node compat/install.js disk-guard <project folder>
+```
+
+It copies `compat/` and `hooks/disk-guard/` into the project and adds one `PreToolUse` hook to its `.claude/settings.json`. Nothing else in the settings changes, and running it again only brings the copied files up to date. The project needs Node.js 18.15 or later on the path; without it the guard does nothing and blocks nothing. Commit what it copied and changed.
 
 ## Turn it off
 
