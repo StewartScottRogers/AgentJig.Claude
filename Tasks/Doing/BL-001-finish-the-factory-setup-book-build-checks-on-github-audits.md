@@ -29,3 +29,4 @@ Setup by the Chief of Staff gave rules, messages, start script, licences and boa
 ## Log
 
 - 2027-01-01: Created.
+- 2027-01-01: Backlog -> Doing. Criteria at claim: 273a5267 d8946d13 385cdeb9.
