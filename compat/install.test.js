@@ -52,6 +52,18 @@ test('installing twice changes nothing the second time', () => {
   assert.strictEqual(read(folder), first);
 });
 
+test('installing again brings an older entry up to date', () => {
+  const folder = repository();
+  install('session-sync', folder);
+  const current = read(folder);
+  const old = JSON.parse(current);
+  delete old.hooks.SessionStart[0].hooks[0].statusMessage;
+  fs.writeFileSync(path.join(folder, '.claude', 'settings.json'), JSON.stringify(old));
+  install('session-sync', folder);
+  assert.strictEqual(read(folder), current);
+  assert.match(current, /Pulling the latest changes/);
+});
+
 test('removing gives the repository back', () => {
   const folder = repository(theirs);
   install('disk-guard', folder);

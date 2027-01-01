@@ -11,6 +11,7 @@
     "event": "SessionStart",
     "matcher": "startup|resume|clear",
     "timeout": 60,
+    "statusMessage": "Pulling the latest changes from GitHub...",
     "instead": {
       "type": "command",
       "command": "sh \"$CLAUDE_PROJECT_DIR/Messages/messages.sh\" sync || true",
