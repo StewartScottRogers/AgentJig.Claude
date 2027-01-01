@@ -12,15 +12,20 @@ completed:
 
 ## Goal
 
-<!-- One sentence: what is true once this task is done. -->
+One shared kit proves that a hook of ours never takes Claude Code down.
 
 ## Context
 
-<!-- Why it matters, and where to start. -->
+`Standards/Compatibility.md` in ohreallymedia (Stewart, 2027-01-01) says the kit is built here first. It asks for injected
+faults (missing feature, garbage reply, hang, crash) and no release unless the host still starts and carries on.
+`compat/door.js` is the front door; `hooks/disk-guard/test.js` already injects faults for one tool.
 
 ## Acceptance criteria
 
-- [ ] <!-- Something another person can check in the repository without asking a question. -->
+- [ ] One command runs the kit on a tool folder: a missing feature, a garbage reply, a hang, a crash and a missing file each end with exit code 0, no block and a message naming the tool.
+- [ ] The kit fails a tool that does not meet the standard, shown by a test.
+- [ ] The Check workflow runs the kit on every tool in `hooks/`, and fails when there is a tool without a `tool.json`.
+- [ ] What the kit cannot yet prove of the standard is written in `Gap/Findings`.
 
 ## Notes
 

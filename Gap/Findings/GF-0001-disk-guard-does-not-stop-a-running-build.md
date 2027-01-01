@@ -1,0 +1,13 @@
+---
+title: The disk guard does not stop a build that is already running
+status: proposed
+area: extensions
+severity: Medium
+tasks:
+---
+
+The rule is no build under 20 GB free on C:, and stop under 15 GB. `hooks/disk-guard` does the first half: it refuses
+to start one. A hook that runs before a command cannot end a build that has filled the disk since it started.
+
+To see it: start a long `docker build` with over 20 GB free, then fill the disk. The build carries on. A fix would be a
+watcher that runs beside a build and ends it, which means ending processes.
