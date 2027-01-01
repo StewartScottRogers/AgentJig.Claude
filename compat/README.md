@@ -8,6 +8,8 @@ Our tools may go off line; they never take Claude Code down. The standard is `St
 | `door.js` | The front door. The host calls only this; it runs the tool as a separate process |
 | `kit.js` | The test kit. It breaks a copy of a tool in each way and checks that the host carries on |
 
+One file turns off every tool of ours, whatever it plugs into: `%LOCALAPPDATA%\darkfactory\tools-off`.
+
 ## Make a hook that passes
 
 1. Put it in its own folder under `hooks/`, with an entry that reads the host's input and writes its answer.

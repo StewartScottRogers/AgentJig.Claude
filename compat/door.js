@@ -15,6 +15,8 @@ const { spawnSync } = require('child_process');
 
 const LIMIT = 3;
 const home = process.env.AGENTJIG_HOME || path.join(os.homedir(), '.agentjig');
+// The one switch for all our tools, whatever they plug into (AgentJig.Herdr reads the same file).
+const allOff = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'darkfactory', 'tools-off');
 
 function say(text) {
   process.stdout.write(JSON.stringify({ systemMessage: text }));
@@ -24,7 +26,7 @@ function main() {
   const folder = path.resolve(process.argv[2]);
   let name = path.basename(folder);
   const off = () => process.env.AGENTJIG_OFF === '1'
-    || fs.existsSync(path.join(home, 'off'))
+    || fs.existsSync(allOff)
     || fs.existsSync(path.join(home, `off-${name}`));
   if (off()) return;
 

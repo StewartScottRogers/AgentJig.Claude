@@ -58,7 +58,7 @@ function check(folder) {
     const started = Date.now();
     const run = spawnSync(process.execPath, [door, where], {
       input: JSON.stringify(input),
-      env: { ...process.env, AGENTJIG_OFF: '', AGENTJIG_HOME: home, ...env },
+      env: { ...process.env, AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env },
       encoding: 'utf8',
       timeout: LONGEST * 2,
     });
@@ -118,7 +118,13 @@ function check(folder) {
     }
 
     const off = call(copy(), tool.sample, newHome(), { AGENTJIG_OFF: '1' });
-    if (off.status !== 0 || off.answer !== null) problems.push('the switch for all tools did not turn it off');
+    if (off.status !== 0 || off.answer !== null) problems.push('AGENTJIG_OFF=1 did not turn it off');
+
+    const home = newHome();
+    fs.mkdirSync(path.join(home, 'darkfactory'), { recursive: true });
+    fs.writeFileSync(path.join(home, 'darkfactory', 'tools-off'), '');
+    const filed = call(copy(), tool.sample, home);
+    if (filed.status !== 0 || filed.answer !== null) problems.push('the file for all tools did not turn it off');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

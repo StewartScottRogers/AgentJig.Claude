@@ -26,7 +26,7 @@ Copy `compat/` and `hooks/disk-guard/`, and add to `.claude/settings.json`:
 | To turn off | Do |
 |---|---|
 | This tool | Create the file `.agentjig/off-disk-guard` in your home folder |
-| Every AgentJig tool | Create the file `.agentjig/off` in your home folder, or set `AGENTJIG_OFF=1` before starting Claude Code |
+| Every AgentJig tool | Create the file `%LOCALAPPDATA%\darkfactory\tools-off`, or set `AGENTJIG_OFF=1` before starting Claude Code |
 
 Delete the file to turn it on again. It works from the next command.
 

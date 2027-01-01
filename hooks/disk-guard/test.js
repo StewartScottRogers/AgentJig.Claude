@@ -15,7 +15,7 @@ const door = path.join(repo, 'compat/door.js');
 function call(command, { free = 5, home = temp(), env = {}, folder = __dirname, input, tool = 'Bash' } = {}) {
   const run = spawnSync(process.execPath, [door, folder], {
     input: input ?? JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { command } }),
-    env: { ...process.env, AGENTJIG_OFF: '', AGENTJIG_HOME: home, AGENTJIG_FREE_GB: String(free), ...env },
+    env: { ...process.env, AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, AGENTJIG_FREE_GB: String(free), ...env },
     encoding: 'utf8',
   });
   assert.strictEqual(run.status, 0, run.stderr);
@@ -61,8 +61,9 @@ test('reads the real drive', () => {
 
 test('each off switch turns it off', () => {
   assert.strictEqual(call('docker build .', { env: { AGENTJIG_OFF: '1' } }), null);
-  for (const file of ['off', 'off-disk-guard']) {
+  for (const file of ['darkfactory/tools-off', 'off-disk-guard']) {
     const home = temp();
+    fs.mkdirSync(path.join(home, 'darkfactory'));
     fs.writeFileSync(path.join(home, file), '');
     assert.strictEqual(call('docker build .', { home }), null, file);
   }
