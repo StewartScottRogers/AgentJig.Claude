@@ -6,7 +6,7 @@ assignee: Claude
 depends-on: []
 touches: [Book]
 created: 2027-01-01
-completed:
+completed: 2027-01-01
 ---
 # BL-006: Put the approved cover on the book
 
@@ -37,3 +37,4 @@ A change to the drawing is the Artist's.
   the build and this book has no stage, so the ribbon layout is still untried.
 - 2027-01-01: Open for Stewart: the file says all rights reserved; `LICENSE.txt` puts the book's images under CC BY-ND.
 - 2027-01-01: Settled. Stewart, quoted by the Engineering Manager: "Use what eer the existing books use." Added THE MARK to `LICENSE.txt` and said the same in the book.
+- 2027-01-01: Doing -> Done. The Artist's cover opens the book, unchanged; built and looked at; LICENSE.txt reserves it.
