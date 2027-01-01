@@ -28,3 +28,4 @@ C: fell to 3 GB twice on 2027-01-01. Rules: none under 20 GB free, stop under 15
 ## Log
 
 - 2027-01-01: Created.
+- 2027-01-01: Backlog -> Doing. Criteria at claim: 6745f0ae 33cccc1e.
