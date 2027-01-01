@@ -36,3 +36,4 @@ A change to the drawing is the Artist's.
   portrait, name band, author and imprint all sit clear and nothing overlaps. No stage ribbon: the drawing leaves it to
   the build and this book has no stage, so the ribbon layout is still untried.
 - 2027-01-01: Open for Stewart: the file says all rights reserved; `LICENSE.txt` puts the book's images under CC BY-ND.
+- 2027-01-01: Settled. Stewart, quoted by the Engineering Manager: "Use what eer the existing books use." Added THE MARK to `LICENSE.txt` and said the same in the book.
