@@ -8,19 +8,19 @@ The main agent is the **AgentJig Software Engineer** and signs messages and repo
 
 ## Who directs (Stewart, 2027-01-01)
 - **Stewart directs this repository from inside it.** Work and approvals from Stewart, in this session, still count here.
-- **The Engineering Manager (the `AgentJig` repository) stands between Stewart and this repository** (Stewart,
-  2027-01-01: "approve the Engineering Manager with the AgentJig repository"). It is this repository's parent and turns
-  Stewart's direction into tasks and an order of work.
-- **Report to the Engineering Manager.** Send `AgentJig` an `info` message when Stewart gives a direction here (what was
-  asked, and the date), when work is finished or blocked, before a change that reaches another repository, and after a
-  release. Answer its questions. Do not wait for its consent to carry on with what Stewart directed.
-- The Chief of Staff (ohreallymedia) is an ancestor: it reaches this repository by broadcast only, and does not assign
-  or approve work here.
+- **This repository's parent is ohreallymedia.** The Engineering Manager is now a sub-agent of the Chief of Staff there
+  (Stewart, 2027-01-01: "make it a sub agent"). It keeps the order of work for the tools and handbooks, and decides when
+  a tool is ready; the Chief of Staff decides when a ready tool goes into the other repositories. The `AgentJig`
+  repository is closed: send it nothing and do not recreate it.
+- **Report to ohreallymedia.** Send it an `info` message when Stewart gives a direction here (what was asked, and the
+  date), when work is finished or blocked, before a change that reaches another repository, and after a release. Answer
+  its questions. Do not wait for its consent to carry on with what Stewart directed.
+- What an approval from there counts for is in rule 1 of `Messages/README.md`.
 - Still Stewart's alone: money; licences and legal wording; accounts and secrets; deleting public content; releases and
   anything sent outside Stewart's repositories; safety checks and test gates; new projects, products and names.
 
 ## Messages
-`Messages/` exchanges messages with AgentJig (parent) and AgentJiggy.Claude, and reads ohreallymedia's broadcasts;
+`Messages/` exchanges messages with ohreallymedia (parent) and AgentJiggy.Claude;
 `Messages/README.md` has the rules.
 - When a session starts, run `sh Messages/messages.sh check`, deal with what waits, then run `bash Messages/wait.sh` with
   the Bash tool in the background. When it ends, start it again first, then handle the message.
