@@ -4,6 +4,11 @@ include::identity.adoc[]
 :doctype: book
 :toc: left
 :sectnums:
+:imagesdir: images
+:data-uri:
+
+// The cover: ohreallymedia, Standards/Handbook-Covers.md. The drawing is the Artist's to change.
+image::cover.svg[Cover of AgentJiggy with the mechanical pig Piggy.Claude,600]
 
 {publisher}. {copyright-line} The prose is under CC BY-ND 4.0; the example code is under Apache 2.0.
 
