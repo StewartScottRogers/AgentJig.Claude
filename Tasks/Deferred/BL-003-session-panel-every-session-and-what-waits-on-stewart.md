@@ -29,3 +29,4 @@ Stewart asked for many sitreps on 2027-01-01. The waiting list is BookIdeas-Publ
 ## Log
 
 - 2027-01-01: Created.
+- 2027-01-01: Backlog -> Deferred. Set aside: Stewart's direction of 2027-01-01 lists BL-001, BL-002 and the BL-004 design, with BL-003 set aside.

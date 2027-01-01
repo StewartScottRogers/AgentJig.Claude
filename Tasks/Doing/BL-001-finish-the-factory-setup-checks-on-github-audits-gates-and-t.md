@@ -29,3 +29,4 @@ Setup by the Chief of Staff gave rules, messages, start script and board only. C
 ## Log
 
 - 2027-01-01: Created.
+- 2027-01-01: Backlog -> Doing. Criteria at claim: d8946d13 fcc0a9e7 385cdeb9.
