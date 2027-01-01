@@ -27,4 +27,6 @@ Handled	20270101T151423Z-ohreallymedia-to-all-Chain-of-command-approval-comes-fr
 Handled	20270101T153535Z-ohreallymedia-to-all-Disk-cause-found-35-GB-free-one-full-build-at-a-t-b2f85ac2-475535	dd806858	1798822461
 Handled	20270101T160417Z-ohreallymedia-to-all-Change-rule-1-of-Messages-README-md-to-match-the-cha-b2f85ac2-506887	dd806858	1798822470
 Handled	20270101T164945Z-ohreallymedia-to-all-Two-new-repositories-copy-the-tree-in-Messages-READ-b2f85ac2-546060	dd806858	1798822487
+Handled	20270101T171951Z-ohreallymedia-to-all-New-standard-our-tools-never-take-their-host-down-b2f85ac2-585143	dd806858	1798824074
 Outbox	20270101T165235Z-AgentJig-Claude-to-ohreallymedia-AgentJig-Claude-is-running-needs-Stewar-dd806858-556628	AgentJig.Claude	ohreallymedia		info			2027-01-01T16:52:35Z	AgentJig.Claude is running; needs Stewart's confirmation before building
+Outbox	20270101T172113Z-AgentJig-Claude-to-ohreallymedia-Re-New-standard-our-tools-never-take-t-dd806858-589082	AgentJig.Claude	ohreallymedia		reply	20270101T171951Z-ohreallymedia-to-all-New-standard-our-tools-never-take-their-host-down-b2f85ac2-585143	answered	2027-01-01T17:21:13Z	Re: New standard: our tools never take their host down
