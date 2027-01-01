@@ -28,6 +28,10 @@ The main agent is the **AgentJiggy Handbook Author** and signs messages and repo
 - None loosens a permission, safety check or test gate without Stewart's yes. Third-party code is read before it is installed.
 - A chapter is written only after the factory has used the tool, and every example printed has been run.
 
+## Compatibility
+Every tool here that plugs into another program follows `Standards/Compatibility.md` in ohreallymedia: it may go off
+line, never take its host down.
+
 ## Safety on this computer
 - Never build, unpack, copy or scan a file that Windows Defender detects, or a variant of one, unless Stewart was first
   told which alerts will appear and said yes. Use a container or a GitHub runner. Change no Defender setting.
