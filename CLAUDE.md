@@ -46,5 +46,10 @@ After a push, look at the run (`gh run watch`). A red run is fixed before anythi
 What is wrong goes in `Audit/Findings`, what is missing in `Gap/Findings`; each folder's `README.md` has the format.
 A finding waits as `proposed` until Stewart accepts it.
 
+## Compatibility
+Every tool here that plugs into another program follows `Standards/Compatibility.md` in ohreallymedia (Stewart,
+2027-01-01): it may go off line, never take its host down. A hook passes `node compat/kit.js --all hooks`; see
+`compat/README.md`.
+
 ## Task board
 Work is tracked under `Tasks/`. Read `.claude/skills/task-board/SKILL.md` before creating, moving or editing a task.

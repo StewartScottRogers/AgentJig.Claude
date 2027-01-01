@@ -31,3 +31,9 @@ jobs:
 
       - name: Test the disk guard
         run: node --test hooks/disk-guard/test.js
+
+      - name: Test the compatibility kit
+        run: node --test compat/kit.test.js
+
+      - name: Check every tool against the compatibility standard
+        run: node compat/kit.js --all hooks
