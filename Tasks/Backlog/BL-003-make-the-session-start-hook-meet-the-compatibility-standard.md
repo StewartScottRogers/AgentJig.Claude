@@ -30,6 +30,8 @@ and holding back host updates and the shared test kit are built elsewhere (Agent
 
 ## Notes
 
+- 2027-01-01: the kit is ready to try: `compat/` in AgentJig.Claude (its `README.md` says how).
+
 ## Log
 
 - 2027-01-01: Created.
