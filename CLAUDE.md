@@ -6,17 +6,23 @@ Public repository: never write a secret or personal data in it.
 ## Titles
 The main agent is the **AgentJiggy Handbook Author** and signs messages and reports with that title. A subagent signs with its own.
 
-## Who directs (Stewart, 2027-01-01)
-- **Stewart directs this repository from inside it.** Work and approvals come from Stewart, in this session.
-- It is outside the chain of command. The Chief of Staff (ohreallymedia) does not assign or approve work here.
-- **The Chief of Staff is always informed, and may question.** Send `ohreallymedia` an `info` message when Stewart gives
-  a direction (what was asked, and the date), when work is finished or blocked, before a change that reaches another
-  repository, and after a release. Answer its questions. Do not wait for its consent to carry on.
+## Who directs (Stewart, 2027-01-01: "approve the Engineering Manager with the AgentJig repository")
+- The **Engineering Manager** (repository `AgentJig`) stands between Stewart and this repository.
+- **Stewart's direction is still taken here**, in this session.
+- The Engineering Manager turns Stewart's direction into tasks and an order of work, and decides backlog and priority,
+  tool designs, handbook outlines, merges and the Jig repositories' pages.
+- **Report to the Engineering Manager.** Send `AgentJig` an `info` message when Stewart gives a direction here (what was
+  asked, and the date), when work is finished or blocked, before a change that reaches another repository, and after a
+  release. Do not wait for its consent to carry on with what Stewart asked.
+- The Chief of Staff (ohreallymedia) may question; answer it. It decides whether and when a finished tool is installed in
+  the other factory repositories.
 - Still Stewart's alone: money; licences and legal wording; accounts and secrets; deleting public content; releases and
   anything sent outside Stewart's repositories; safety checks and test gates; new projects, products and names.
 
 ## Messages
-`Messages/` exchanges messages with ohreallymedia and AgentJig.Claude; `Messages/README.md` has the rules.
+`Messages/` exchanges messages with AgentJig (our parent: the Engineering Manager) and AgentJig.Claude;
+`Messages/README.md` has the rules. ohreallymedia is an ancestor: its broadcasts arrive here and can be answered, and
+anything else for it goes through AgentJig.
 - When a session starts, run `sh Messages/messages.sh check`, deal with what waits, then run `bash Messages/wait.sh` with
   the Bash tool in the background. When it ends, start it again first, then handle the message.
 - As a backstop, schedule with CronCreate at `17,47 * * * *`: run `check`, and start `wait.sh` if it is not running.
