@@ -6,7 +6,7 @@ assignee: Claude
 depends-on: []
 touches: [.github]
 created: 2027-01-01
-completed:
+completed: 2027-01-01
 ---
 # BL-005: Publish the live task board on GitHub Pages
 
@@ -21,7 +21,7 @@ change). The workflow is `.github/workflows/pages.yml`.
 
 ## Acceptance criteria
 
-- [ ] https://stewartscottrogers.github.io/AgentJiggy.Claude/ answers with the board page.
+- [x] https://stewartscottrogers.github.io/AgentJiggy.Claude/ answers with the board page.
 
 ## Notes
 
@@ -29,3 +29,4 @@ change). The workflow is `.github/workflows/pages.yml`.
 
 - 2027-01-01: Created.
 - 2027-01-01: Backlog -> Doing. Criteria at claim: 9a7dae35.
+- 2027-01-01: Doing -> Done. Pages is on (workflow build), pages.yml run 53188741666 passed, and the address answers 200 with the board.

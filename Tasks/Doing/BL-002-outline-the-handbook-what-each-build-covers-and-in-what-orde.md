@@ -21,10 +21,12 @@ A Toolsmith's Handbook: the need, choosing the tool, making it, proving it, fitt
 ## Acceptance criteria
 
 - [ ] An outline file lists each build with its need and its tool.
-- [ ] Stewart's answer to it is recorded.
+- [ ] The Engineering Manager's answer to it is recorded.
 
 ## Notes
 
 ## Log
 
 - 2027-01-01: Created.
+- 2027-01-01: Second criterion now names the Engineering Manager, who decides handbook outlines (Stewart, 2027-01-01).
+- 2027-01-01: Backlog -> Doing. Criteria at claim: 3e10f3ea fca6a28c.
