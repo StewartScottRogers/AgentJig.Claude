@@ -17,5 +17,6 @@ not yet prove:
 - Going back to the previous release in one command. Nothing is released yet.
 - Holding host updates in the start scripts, which the standard says is not built.
 - That a host release creates a task.
+- That a newer, untested Claude Code that passes the checks gets a note. The front door does not give one.
 
 To see it: read `compat/kit.js` beside the standard.
