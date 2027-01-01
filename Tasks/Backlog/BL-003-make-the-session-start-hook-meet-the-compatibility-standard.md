@@ -24,7 +24,7 @@ and holding back host updates and the shared test kit are built elsewhere (Agent
 ## Acceptance criteria
 
 - [ ] A failing or missing `messages.sh` lets the session start and prints one line naming what is off line and how to turn it off.
-- [ ] A switch outside Claude Code turns the hook off, and a test shows it.
+- [ ] The file `%LOCALAPPDATA%\darkfactory\tools-off` (without `LOCALAPPDATA`, `~/.local/share/darkfactory/tools-off`) turns the hook off, and a test shows it.
 - [ ] A document in the repository records the Claude Code version the hook was tested on.
 - [ ] The test kit's fault injections pass, or the task log says which could not apply and why.
 
