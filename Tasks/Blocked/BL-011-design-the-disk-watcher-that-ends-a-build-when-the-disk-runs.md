@@ -20,7 +20,7 @@ Gap finding GF-0001, accepted; "design first".
 
 ## Acceptance criteria
 
-- [ ] A design shows that the watcher ends only the build it was started for, has the off switches and passes the kit.
+- [x] A design shows that the watcher ends only the build it was started for, has the off switches and passes the kit.
 - [ ] The Engineering Manager's acceptance of the design is recorded with the date.
 
 ## Notes
@@ -28,3 +28,5 @@ Gap finding GF-0001, accepted; "design first".
 ## Log
 
 - 2027-01-01: Created.
+- 2027-01-01: Backlog -> Doing. Criteria at claim: 67af5ee8 e3007936.
+- 2027-01-01: Doing -> Blocked. Design/disk-watcher.md waits for the Engineering Manager to accept it; the Chief of Staff passes it on.
