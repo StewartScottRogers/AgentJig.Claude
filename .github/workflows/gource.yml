@@ -1,0 +1,77 @@
+# Renders the history video the README shows, as a GIF and an MP4, onto the `gource` branch, the way Curl's
+# gource workflow does (Stewart, 2027-01-02, every README in one layout). It renders only what the README shows.
+# The branch holds one commit, the latest render, and is replaced each time so that old videos do not pile up.
+# It does not touch GitHub Pages: the task board is published by pages.yml.
+name: Gource
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write # to replace the gource branch
+
+concurrency:
+  group: gource
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Gource and ffmpeg
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gource ffmpeg xvfb
+
+      - name: Render
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/gource"
+          mkdir -p "$out"
+          # The whole history plays in 40 seconds, however long it grows.
+          first=$(git log --reverse --format=%at | head -n 1)
+          last=$(git log -1 --format=%at)
+          spd=$(awk -v s=$(( last - first + 1 )) 'BEGIN { printf "%.6f", 40 / (s / 86400) }')
+          xvfb-run -a -s "-screen 0 1280x720x24" gource . -1280x720 \
+              --title "AgentJig.Claude - extensions for Claude Code" \
+              --seconds-per-day "$spd" --auto-skip-seconds 0.5 --max-file-lag 0.1 \
+              --file-idle-time 0 --stop-at-end --camera-mode overview --key \
+              --hide mouse,progress --output-framerate 30 --output-ppm-stream - \
+            | ffmpeg -y -loglevel error -r 30 -f image2pipe -vcodec ppm -i - \
+                -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -movflags +faststart "$out/gource.mp4"
+          # GitHub shows no picture over 10 MB in a README: take the widest GIF that fits.
+          limit=$(( 9500 * 1024 ))
+          for spec in "800 10 0.5" "640 10 0.5" "640 8 0.33" "480 8 0.33" "360 6 0.33"; do
+            read -r width rate speed <<< "$spec"
+            ffmpeg -y -loglevel error -i "$out/gource.mp4" -vf \
+              "setpts=${speed}*PTS,fps=${rate},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" \
+              -loop 0 "$out/gource.gif"
+            [ "$(wc -c < "$out/gource.gif")" -le "$limit" ] && break
+          done
+          if [ "$(wc -c < "$out/gource.gif")" -gt "$limit" ]; then
+            echo "::error::the GIF is over $limit bytes at ${width}px"
+            exit 1
+          fi
+          echo "mp4 $(wc -c < "$out/gource.mp4") bytes, gif ${width}px $(wc -c < "$out/gource.gif") bytes"
+
+      - name: Publish to the gource branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/gource"
+          echo "The history video the README of the default branch shows. Made by .github/workflows/gource.yml and replaced on every push; do not edit." > README.md
+          git init -q -b gource
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md gource.gif gource.mp4
+          git commit -q -m "gource: render of $GITHUB_SHA"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gource
