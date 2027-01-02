@@ -46,6 +46,9 @@ Stewart, typed to the Chief of Staff: "The Chief of Staff approves routine matte
   told which alerts will appear and said yes. Use a container or a GitHub runner. Change no Defender setting.
 - No build or image pull with under 20 GB free on C:, and stop under 15 GB.
 - Never delete with a wildcard or a variable. Name each file.
+  One exception, and no other (Stewart, 2027-01-02: "approve the cleanup script exception and deleting Curl's merged
+  branches"; the first part answered "Allow Clear-BuildOutput.ps1 as an exception to the no-scripted-deletion rule"):
+  the cleanup script below, run only on a finished lane or an idle checkout.
 - When a lane or a task that built something is finished, and nothing is building, clear its build output (Chief of
   Staff, 2027-01-02): `pwsh -NoProfile -File C:\repos\ohreallymedia\tools\Clear-BuildOutput.ps1 -Root AgentJig.Claude`.
 
