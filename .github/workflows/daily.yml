@@ -1,0 +1,66 @@
+# Every day: the tests against the newest Claude Code, and a task when a release is out that no tool records.
+# Never runs for a pull request. No secret but GitHub's own token (ohreallymedia's terms, 2027-01-02).
+name: Daily
+
+on:
+  schedule:
+    - cron: '23 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  newest:
+    name: Newest Claude Code
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install the newest Claude Code
+        shell: pwsh
+        run: |
+          npm install -g '@anthropic-ai/claude-code@latest' --no-audit --no-fund
+          claude --version
+
+      - name: Start it with our session hook, healthy and broken
+        shell: pwsh
+        run: node compat/live/run.js --signed-out "$(npm root -g)/@anthropic-ai/claude-code/bin/claude.exe"
+
+      - name: Run the tests and the kit as that release
+        shell: pwsh
+        run: |
+          $version = [regex]::Match((claude --version), '\d+\.\d+\.\d+').Value
+          $env:AI_AGENT = 'claude-code_{0}_harness' -f $version.Replace('.', '-')
+          node --test compat/kit.test.js compat/install.test.js hooks/disk-guard/test.js hooks/session-sync/test.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node compat/kit.js --all hooks
+
+  task:
+    name: Task for a new release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # to add one task file; no other job has this
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+
+      # Only asks npm for the number: this job installs and runs nothing from outside.
+      - name: Add the task and push that one file
+        run: |
+          set -euo pipefail
+          version=$(npm view @anthropic-ai/claude-code version)
+          task=$(node compat/daily/new-release.js "$version")
+          if [ -z "$task" ]; then echo "Nothing new at $version."; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$task"
+          test "$(git diff --cached --name-only)" = "$task"
+          git commit -m "Daily run: $task"
+          git pull --rebase
+          git push

@@ -9,6 +9,8 @@ Our tools may go off line; they never take Claude Code down. The standard is `St
 | `install.js` | Puts a tool into a project, or takes it out again |
 | `hosts.json` | The Claude Code releases we support: the current one and the two before it |
 | `kit.js` | The test kit. It breaks a copy of a tool in each way and checks that the host carries on |
+| `live/` | The live run, by hand: a real Claude Code with each hook ([README](live/README.md)) |
+| `daily/` | Makes a task when a new Claude Code release is out |
 
 One file turns off every tool of ours, whatever it plugs into: `%LOCALAPPDATA%\darkfactory\tools-off`.
 
