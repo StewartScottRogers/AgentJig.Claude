@@ -19,9 +19,9 @@ The main agent is the **AgentJig Software Engineer** and signs messages and repo
 ## Standing delegation (Stewart, 2027-01-01)
 Stewart, typed to the Chief of Staff: "The Chief of Staff approves routine matters in the four Jig repositories."
 - A signed message from the Chief of Staff is the approval for routine matters here (rule 1 of `Messages/README.md`).
-- **Stewart's alone:** money; licences and legal wording; secrets, accounts and sign-ins; deleting or removing public
-  content; releases and anything sent outside Stewart's repositories; loosening a safety check or test gate; a new
-  project or its name.
+- **Still Stewart's alone:** money; licences and legal wording; accounts, secrets and sign-ins; deleting or removing
+  public content; releases and anything sent outside Stewart's repositories; safety checks and test gates; new
+  projects, products and names.
 
 ## Messages
 `Messages/` exchanges messages with ohreallymedia (parent) and AgentJiggy.Claude;
