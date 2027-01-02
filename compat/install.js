@@ -17,7 +17,8 @@ function files(name) {
   const list = folder => fs.readdirSync(path.join(here, folder), { withFileTypes: true })
     .filter(entry => entry.isFile() && !/(^|\.)test\.js$/.test(entry.name))
     .map(entry => `${folder}/${entry.name}`);
-  return { shared: list('compat'), own: list(`hooks/${name}`) };
+  const saved = `hooks/${name}/saved`;
+  return { shared: list('compat'), own: [...list(`hooks/${name}`), ...(fs.existsSync(path.join(here, saved)) ? list(saved) : [])] };
 }
 
 function main(name, project, remove) {
@@ -81,7 +82,7 @@ function deleteFiles(name, target) {
     && fs.readdirSync(hooks).some(other => other !== name && fs.existsSync(path.join(hooks, other, 'tool.json')));
   const gone = others ? copy.own : [...copy.own, ...copy.shared];
   for (const file of gone) fs.rmSync(path.join(target, file), { force: true });
-  for (const folder of [`hooks/${name}`, 'hooks', 'compat']) {
+  for (const folder of [`hooks/${name}/saved`, `hooks/${name}`, 'hooks', 'compat']) {
     const full = path.join(target, folder);
     if (fs.existsSync(full) && !fs.readdirSync(full).length) fs.rmdirSync(full);
   }

@@ -15,7 +15,7 @@ const door = path.join(repo, 'compat/door.js');
 function call(command, { free = 5, home = temp(), env = {}, folder = __dirname, input, tool = 'Bash' } = {}) {
   const run = spawnSync(process.execPath, [door, folder], {
     input: input ?? JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { command } }),
-    env: { ...process.env, AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, AGENTJIG_FREE_GB: String(free), ...env },
+    env: { ...process.env, AI_AGENT: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, AGENTJIG_FREE_GB: String(free), ...env },
     encoding: 'utf8',
   });
   assert.strictEqual(run.status, 0, run.stderr);
@@ -79,6 +79,17 @@ test('goes off line politely, and stays off after three failures', () => {
   assert.strictEqual(call('docker build .', { home }), null);
   // A newer host starts the count again.
   assert.ok(denied(call('docker build .', { home, env: { AI_AGENT: 'a newer host' } })));
+});
+
+test('a newer Claude Code is noted once, and the guard still works', () => {
+  const home = temp();
+  const env = { AI_AGENT: 'claude-code_9-0-0_harness' };
+  const first = call('docker build .', { home, env });
+  assert.ok(denied(first));
+  assert.match(first.systemMessage, /not been tried on Claude Code 9\.0\.0/);
+  assert.strictEqual(call('git status', { home, env }), null);
+  assert.match(call('git status', { home, env: { AI_AGENT: 'claude-code_9-0-1_harness' } }).systemMessage, /9\.0\.1/);
+  assert.strictEqual(call('git status', { env: { AI_AGENT: 'claude-code_2-1-358_harness' } }), null);
 });
 
 // A copy of the tool with another entry, to stand for a broken one.

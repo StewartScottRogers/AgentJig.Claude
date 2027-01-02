@@ -22,7 +22,7 @@ function project(script) {
 function start(folder, { home = temp(), env = {} } = {}) {
   const run = spawnSync(process.execPath, [path.join(repo, 'compat/door.js'), __dirname], {
     input: JSON.stringify({ hook_event_name: 'SessionStart', source: 'startup', cwd: folder }),
-    env: { ...process.env, CLAUDE_PROJECT_DIR: folder, AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env },
+    env: { ...process.env, CLAUDE_PROJECT_DIR: folder, AI_AGENT: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env },
     encoding: 'utf8',
   });
   assert.strictEqual(run.status, 0, run.stderr);
