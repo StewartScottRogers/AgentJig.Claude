@@ -102,3 +102,14 @@ Claude Code can tell the two apart (not looked into).
 Decided by the Engineering Manager on 2027-01-01: the line, in this session only, while something really waits. A real wait
 that drops off the list counts as wrong; after the first, look into telling a typed prompt from a scheduled one, and report
 before any build. The tool is not ready while a mark depends on an agent remembering the line.
+
+### Log of 2027-01-01 22:12 to 2027-01-02 00:12
+
+The wait was real the whole time (the approval desk). Read from the pane every 5 seconds.
+
+| What | Result |
+|---|---|
+| Messages ending with the line, from 22:30 on (five in the log) | Each marked. Right |
+| The scheduled checks at 22:59, 23:29 and 23:59 | Mark cleared for about 5 seconds, then back. The agent was working then, so nothing waiting was missed |
+| The finished background task at 22:34 | The same, for about half a minute |
+| A wait that stayed off the list since the line was adopted | None |
