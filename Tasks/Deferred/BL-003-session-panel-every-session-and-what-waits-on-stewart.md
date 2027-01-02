@@ -16,7 +16,7 @@ One view shows every factory session and what waits on Stewart.
 
 ## Context
 
-Stewart asked for many sitreps on 2027-01-01. The waiting list is BookIdeas-Public waiting.md; sessions are herdr panes.
+Stewart asked for many sitreps on 2027-01-01. The waiting list is ohreallymedia Records/waiting.md; sessions are herdr panes.
 
 ## Acceptance criteria
 
