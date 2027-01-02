@@ -64,7 +64,7 @@ function start(input) {
   if (process.platform !== 'win32') return onceOnly(input, 'it works on Windows only');
   const claude = Number(process.env.CLAUDE_PID);
   if (!(claude > 0)) return onceOnly(input, 'Claude Code did not give the number of its process');
-  if (failures() >= 3) return onceOnly(input, 'it failed three times');
+  if (failures() >= 3) return onceOnly(input, `it failed three times in a row; delete ${path.join(home(), 'disk-watch.failures')} to try again`);
   if (!fs.existsSync(path.join(__dirname, 'watch.js'))) return onceOnly(input, 'watch.js is missing');
 
   const { state } = files(input);

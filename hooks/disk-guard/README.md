@@ -18,6 +18,10 @@ The guard refuses to start a build; the watcher ends one that is filling the dis
 
 It ends a process only when its parents lead to the session's own Claude Code process, it started after the watcher, and it or a parent is a listed command. Shown in real sessions for the Bash and PowerShell tools, in the foreground and the background, and for the Monitor tool.
 
+**It ends more than builds.** It ends every listed command of the session, so a long-running `docker run`, `docker compose up` or `dotnet run`, such as a server that the session started, is ended too.
+
+**Failures.** After three failures in a row it stays off, until it or Claude Code changes or you delete `.agentjig/disk-watch.failures` in your home folder. A good reading clears the count.
+
 **Not covered:**
 
 - **A container started by `docker run` goes on running** when the watcher ends the command, and so, it is expected, does one started by `docker compose`. Stop it yourself.

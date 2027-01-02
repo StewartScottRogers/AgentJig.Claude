@@ -132,6 +132,36 @@ test('unreadable free space or process list ends nothing, is said, and stops aft
   }
 });
 
+test('a good reading clears the count of failures', windows, async () => {
+  const s = stage();
+  const count = path.join(s.home, 'disk-watch.failures');
+  fs.mkdirSync(s.home, { recursive: true });
+  fs.writeFileSync(count, JSON.stringify({ key: 'x', count: 2 }));
+  const watcher = s.watch(100);
+  try {
+    assert.ok(await until(() => !fs.existsSync(count)), s.notes());
+    assert.ok(alive(watcher));
+  } finally {
+    watcher.kill();
+  }
+});
+
+test('a watcher whose files are removed ends without a count or a note', windows, async () => {
+  for (const gone of [['rules.json'], ['watch.js'], ['watch.js', 'rules.json', 'session.js', 'choose.js']]) {
+    const s = stage();
+    const watcher = s.watch(100);
+    try {
+      assert.ok(await until(() => fs.existsSync(path.join(s.home, 'watch/s1.json'))), s.notes());
+      for (const file of gone) fs.rmSync(path.join(s.tool, file));
+      assert.ok(await until(() => !alive(watcher)), gone.join());
+      assert.strictEqual(fs.existsSync(path.join(s.home, 'disk-watch.failures')), false, gone.join());
+      assert.strictEqual(s.notes(), '', gone.join());
+    } finally {
+      watcher.kill();
+    }
+  }
+});
+
 test('the guard still answers when the watcher is missing or broken', () => {
   for (const broken of ['watch.js', 'session.js', 'choose.js']) {
     const s = stage();

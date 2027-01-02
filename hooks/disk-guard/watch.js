@@ -50,8 +50,11 @@ function find(list) {
   }
 }
 
+// Removing the tool takes its files away from under a running watcher. That is not a failure.
+const removed = () => ['watch.js', 'rules.json'].some(file => !fs.existsSync(path.join(__dirname, file)));
+
 function reading() {
-  if (session.switchedOff() || !alive(claudePid)) finish();
+  if (session.switchedOff() || removed() || !alive(claudePid)) finish();
   const { state } = session.files(input);
   fs.mkdirSync(path.dirname(state), { recursive: true });
   fs.writeFileSync(state, JSON.stringify({ watcher: process.pid, claude: claudePid }));
@@ -90,7 +93,10 @@ function loop() {
   try {
     reading();
     failed = 0;
+    // Only failures in a row count.
+    fs.rmSync(path.join(session.home(), 'disk-watch.failures'), { force: true });
   } catch (error) {
+    if (removed()) finish(); // removed in the middle of a reading
     failed += 1;
     // Only the first line of the error: a command line must never reach a file.
     const why = error.message.split('\n')[0].slice(0, 200).replace(/Command failed:.*/, 'the process list cannot be read');
