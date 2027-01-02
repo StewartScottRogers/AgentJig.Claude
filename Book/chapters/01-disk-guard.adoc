@@ -228,7 +228,7 @@ echo '{"tool_name":"Bash","tool_input":{"command":"timeout 600 docker build ."}}
 ----
 
 Nothing comes back, so the build would run. So it is, too, for a build inside a loop or an `if` block, behind
-`sudo -E`, inside a script, or inside `cmd /c "..."` or `pwsh -c "..."`. It does not stop a build that is already
+`sudo -E`, inside a script, or inside `+cmd /c "..."+` or `+pwsh -c "..."+`. It does not stop a build that is already
 running. It protects against an accident, not against somebody who means to get round it.
 
 Keep the rule in `CLAUDE.md` as well. The guard is a second pair of eyes, not the only one.
