@@ -29,3 +29,4 @@ Gap finding GF-0002, accepted by the Engineering Manager (message of 2027-01-02 
 ## Log
 
 - 2027-01-01: Created.
+- 2027-01-01: Backlog -> Doing. Criteria at claim: 91371c6d 9fedc7d9 8e15e113.

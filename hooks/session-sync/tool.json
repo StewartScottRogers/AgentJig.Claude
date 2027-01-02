@@ -4,7 +4,7 @@
   "kind": "helper",
   "entry": "sync.js",
   "timeoutMs": 50000,
-  "testedOn": ["claude-code 2.1.358 on Windows 11"],
+  "testedOn": ["claude-code 2.1.358 on Windows 11", "claude-code 2.1.357 on Windows 11", "claude-code 2.1.356 on Windows 11"],
   "sample": { "hook_event_name": "SessionStart", "source": "startup", "cwd": "compat" },
   "needs": ["hook_event_name", "cwd"],
   "hook": {
