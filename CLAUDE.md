@@ -46,6 +46,8 @@ Stewart, typed to the Chief of Staff: "The Chief of Staff approves routine matte
   told which alerts will appear and said yes. Use a container or a GitHub runner. Change no Defender setting.
 - No build or image pull with under 20 GB free on C:, and stop under 15 GB.
 - Never delete with a wildcard or a variable. Name each file.
+- When a lane or a task that built something is finished, and nothing is building, clear its build output (Chief of
+  Staff, 2027-01-02): `pwsh -NoProfile -File C:\repos\ohreallymedia\tools\Clear-BuildOutput.ps1 -Root AgentJig.Claude`.
 
 ## Gates
 A change goes to `master` only when these pass, here and in GitHub's `Check` workflow (`.github/workflows/check.yml`):
