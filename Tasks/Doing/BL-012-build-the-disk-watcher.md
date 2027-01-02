@@ -28,3 +28,4 @@ Gap finding GF-0001. Starts only when the design of BL-011 is accepted.
 ## Log
 
 - 2027-01-01: Created.
+- 2027-01-01: Backlog -> Doing. Criteria at claim: 619ff527 30d98be0.
