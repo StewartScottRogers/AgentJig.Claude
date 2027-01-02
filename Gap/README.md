@@ -18,7 +18,7 @@ Below that, say how anybody can see it: the command, what happened and what was 
 
 | Status | Means |
 |---|---|
-| `proposed` | Waits for Stewart |
+| `proposed` | Waits for the Engineering Manager |
 | `accepted` | Will be fixed. `tasks` names the tasks that do it, such as `BL-001, BL-002`. When they are all done, the board shows that a new check is due |
 | `deferred` | Later |
 | `blocked` | Waits for something else |

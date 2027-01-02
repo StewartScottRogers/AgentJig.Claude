@@ -1,9 +1,9 @@
 ---
 title: The disk guard does not stop a build that is already running
-status: proposed
+status: accepted
 area: extensions
 severity: Medium
-tasks:
+tasks: BL-011, BL-012
 ---
 
 The rule is no build under 20 GB free on C:, and stop under 15 GB. `hooks/disk-guard` does the first half: it refuses

@@ -1,9 +1,9 @@
 ---
 title: The test kit does not yet prove all of the compatibility standard
-status: proposed
+status: accepted
 area: tests
 severity: Medium
-tasks:
+tasks: BL-008, BL-009, BL-010
 ---
 
 `compat/kit.js` injects faults into a hook and checks the front door's answer. Of `Standards/Compatibility.md` it does
@@ -18,5 +18,8 @@ not yet prove:
 - Holding host updates in the start scripts, which the standard says is not built.
 - That a host release creates a task.
 - That a newer, untested Claude Code that passes the checks gets a note. The front door does not give one.
+
+Accepted in part (2027-01-01): tests of plugins, mods, MCP and herdr wait for the first tool of each kind, release rollback
+for the first release, and holding host updates is not part of it.
 
 To see it: read `compat/kit.js` beside the standard.

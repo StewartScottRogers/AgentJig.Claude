@@ -18,6 +18,7 @@ The main agent is the **AgentJig Software Engineer** and signs messages and repo
 
 ## Standing delegation (Stewart, 2027-01-01)
 Stewart, typed to the Chief of Staff: "The Chief of Staff approves routine matters in the four Jig repositories."
+- Stewart, to the Chief of Staff: "The Engineering Manager accepts audit and gap findings in the Jig repositories."
 - A signed message from the Chief of Staff is the approval for routine matters here (rule 1 of `Messages/README.md`).
 - **Still Stewart's alone:** money; licences and legal wording; accounts, secrets and sign-ins; deleting or removing
   public content; releases and anything sent outside Stewart's repositories; safety checks and test gates; new
@@ -53,7 +54,7 @@ After a push, look at the run (`gh run watch`). A red run is fixed before anythi
 
 ## Audits and gaps
 What is wrong goes in `Audit/Findings`, what is missing in `Gap/Findings`; each folder's `README.md` has the format.
-A finding waits as `proposed` until Stewart accepts it.
+A finding waits as `proposed` until the Engineering Manager accepts it.
 
 ## Compatibility
 Every tool here that plugs into another program follows `Standards/Compatibility.md` in ohreallymedia (Stewart,
