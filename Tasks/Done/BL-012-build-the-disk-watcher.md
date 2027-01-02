@@ -6,7 +6,7 @@ assignee: Claude
 depends-on: [BL-011]
 touches: [hooks, compat]
 created: 2027-01-01
-completed:
+completed: 2027-01-01
 ---
 # BL-012: Build the disk watcher
 
@@ -20,8 +20,8 @@ Gap finding GF-0001. Starts only when the design of BL-011 is accepted.
 
 ## Acceptance criteria
 
-- [ ] A test shows the watcher ends the build it was started for when the free space is under 15 GB, and no other process.
-- [ ] Its off switches are tested and the kit passes.
+- [x] A test shows the watcher ends the build it was started for when the free space is under 15 GB, and no other process.
+- [x] Its off switches are tested and the kit passes.
 
 ## Notes
 
@@ -29,3 +29,4 @@ Gap finding GF-0001. Starts only when the design of BL-011 is accepted.
 
 - 2027-01-01: Created.
 - 2027-01-01: Backlog -> Doing. Criteria at claim: 619ff527 30d98be0.
+- 2027-01-01: Doing -> Done. disk-guard 0.2.0 has the watcher; tests, kit and live runs on three releases pass; Bash, PowerShell, both backgrounds and Monitor proven in real sessions.

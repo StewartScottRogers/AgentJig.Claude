@@ -30,7 +30,7 @@ jobs:
         run: .claude/skills/task-board/Test-TaskBoard.ps1
 
       - name: Test the disk guard
-        run: node --test hooks/disk-guard/test.js
+        run: node --test hooks/disk-guard/test.js hooks/disk-guard/watch.test.js
 
       - name: Test the session sync
         run: node --test hooks/session-sync/test.js

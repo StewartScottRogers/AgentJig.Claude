@@ -66,7 +66,7 @@ function check(folder) {
     const started = Date.now();
     const run = spawnSync(process.execPath, [door, where], {
       input: JSON.stringify(input),
-      env: { ...process.env, CLAUDE_PROJECT_DIR: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env },
+      env: { ...process.env, CLAUDE_PROJECT_DIR: '', CLAUDE_PID: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env },
       encoding: 'utf8',
       timeout: LONGEST.helper * 2,
     });
@@ -109,6 +109,22 @@ function check(folder) {
         call(broken, tool.sample, home);
         const fourth = call(broken, tool.sample, home);
         if (fourth.status !== 0 || fourth.answer !== null) problems.push('after three failures it did not turn itself off');
+      }
+    }
+
+    // A watcher beside the tool must not be able to change what the tool answers.
+    if (tool.watcher) {
+      for (const [what, code] of [['a missing watcher', null], ['a crashing watcher', faults['a crash']]]) {
+        const broken = copy(to => {
+          if (code === null) fs.rmSync(path.join(to, tool.watcher), { force: true });
+          else fs.writeFileSync(path.join(to, tool.watcher), code);
+        });
+        const result = call(broken, tool.sample, newHome(), { CLAUDE_PID: String(process.pid) });
+        if (result.status !== 0 || result.garbled || String(result.answer?.systemMessage).includes('off line')) {
+          problems.push(`${what}: the tool no longer works`);
+        } else if (blocks(result.answer) !== blocks(healthy.answer)) {
+          problems.push(`${what}: the tool decides differently`);
+        }
       }
     }
 

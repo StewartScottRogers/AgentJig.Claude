@@ -35,7 +35,7 @@ jobs:
         run: |
           $version = [regex]::Match((claude --version), '\d+\.\d+\.\d+').Value
           $env:AI_AGENT = 'claude-code_{0}_harness' -f $version.Replace('.', '-')
-          node --test compat/kit.test.js compat/install.test.js hooks/disk-guard/test.js hooks/session-sync/test.js
+          node --test compat/kit.test.js compat/install.test.js hooks/disk-guard/test.js hooks/disk-guard/watch.test.js hooks/session-sync/test.js
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node compat/kit.js --all hooks
 

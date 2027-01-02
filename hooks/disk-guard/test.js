@@ -13,9 +13,11 @@ const door = path.join(repo, 'compat/door.js');
 
 // Runs the guard as the host does, with its own state folder.
 function call(command, { free = 5, home = temp(), env = {}, folder = __dirname, input, tool = 'Bash' } = {}) {
+  // The watcher has its own tests (watch.test.js); here it is off.
+  fs.writeFileSync(path.join(home, 'off-disk-watch'), '');
   const run = spawnSync(process.execPath, [door, folder], {
     input: input ?? JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { command } }),
-    env: { ...process.env, AI_AGENT: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, AGENTJIG_FREE_GB: String(free), ...env },
+    env: { ...process.env, CLAUDE_PID: '', AI_AGENT: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, AGENTJIG_FREE_GB: String(free), ...env },
     encoding: 'utf8',
   });
   assert.strictEqual(run.status, 0, run.stderr);

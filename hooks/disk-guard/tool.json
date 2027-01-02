@@ -1,8 +1,9 @@
 {
   "name": "disk-guard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "kind": "guard",
   "entry": "guard.js",
+  "watcher": "watch.js",
   "settings": "rules.json",
   "live": { "env": { "AGENTJIG_FREE_GB": "0" }, "command": "dotnet build --help > ran.txt", "blocked": true },
   "timeoutMs": 5000,

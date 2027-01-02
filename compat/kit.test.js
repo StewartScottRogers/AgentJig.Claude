@@ -71,6 +71,13 @@ if (set.schema !== 2) throw new Error('cannot read schema ' + set.schema);`;
   fails(kit(tool, works, { 'set.json': '{"schema":2}', 'saved/2.json': '{"schema":2}' }), /saved\/1\.json is missing/);
 });
 
+test('fails a tool that a broken watcher takes down', () => {
+  const tool = { ...good, watcher: 'watch.js' };
+  const files = { 'watch.js': '' };
+  assert.strictEqual(kit(tool, works, files).status, 0);
+  fails(kit(tool, `${works}\nrequire('./watch.js');`, files), /a crashing watcher: the tool no longer works/);
+});
+
 test('fails when there is no tool to check', () => {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-test-'));
   const run = spawnSync(process.execPath, [path.join(__dirname, 'kit.js'), '--all', empty], { encoding: 'utf8' });
