@@ -169,3 +169,9 @@ answered counts as wrong. The approval desk wait is the one now running.
 | A cross-session delivery notice, nobody typed it | no | the desk wait dropped off | **Wrong.** Its start was not known; added in 0.2.1 |
 
 Back to the `Waiting on you:` line on every message until 0.2.1 has kept the wait through such turns.
+
+With 0.2.1 live:
+
+| Turn | Asked | Mark while the turn ran | Right? |
+|---|---|---|---|
+| A scheduled message check, 2027-01-02 | the desk wait, by the line | stayed | Right |
