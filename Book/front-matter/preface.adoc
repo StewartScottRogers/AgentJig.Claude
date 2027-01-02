@@ -4,5 +4,4 @@
 
 This handbook is about AgentJig.Claude, a set of tools that extend Claude Code.
 
-It has no chapters yet. A chapter is written only after its tool has been used in earnest,
-and every example printed in it has been run.
+A chapter is written only after its tool has been used in earnest, and every command printed in it has been run.
