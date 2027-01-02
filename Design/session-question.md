@@ -145,3 +145,21 @@ While the approval desk waits, every message here ends with the line, so there a
 
 | Turn | Asked something | Marked | Right? |
 |---|---|---|---|
+
+## (b) built: session-question 0.2.0, 2027-01-02
+
+Decided by the Engineering Manager: a turn nobody typed neither clears the mark when it starts nor when it ends asking
+nothing; one that ends asking marks. It replaces condition 1. Only hashes of scheduled prompts are kept, per session.
+
+| Proof, in real sessions in herdr panes | 2.1.358 | 2.1.357 | 2.1.356 |
+|---|---|---|---|
+| A finished background task, asking nothing, leaves the mark | Yes | Yes | Yes |
+| A scheduled prompt, asking nothing, leaves the mark | Yes | Yes | Yes |
+| A typed turn asking nothing clears it | Yes | Yes | Yes |
+
+A message from another session (2.1.358): delivered, it reaches `UserPromptSubmit` starting `<cross-session-message`,
+and the mark stayed. From a session with another permission mode it is held for the user and reaches no hook. Without
+`session_crons`, or with another start, the old behaviour is tested in `test.js`.
+
+From here the `Waiting on you:` line goes only into the message that first asks. A mark left after its question was
+answered counts as wrong. The approval desk wait is the one now running.

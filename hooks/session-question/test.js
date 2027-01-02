@@ -82,6 +82,48 @@ test('clears the mark when nothing is asked and at the start, a prompt and the e
   }
 });
 
+// One session's events in turn, and what each asked of herdr.
+const session = home => (event, more = {}) => hook({ hook_event_name: event, session_id: 's-1', ...more }, { home }).called;
+const ends = message => ({ last_assistant_message: message });
+const crons = [{ id: 'a', schedule: '* * * * *', recurring: true, prompt: 'Check the marmalade.' }];
+
+test('a turn nobody typed neither clears a mark nor, asking nothing, ends it', () => {
+  for (const prompt of ['<task-notification>\n<task-id>x</task-id>', '<cross-session-message from="x">hi', 'Check the marmalade.']) {
+    const home = temp();
+    const on = session(home);
+    assert.match(on('Stop', { ...ends('Shall I go on?'), session_crons: crons }), /asks=yes/);
+    assert.strictEqual(on('UserPromptSubmit', { prompt }), null, prompt);
+    assert.strictEqual(on('Stop', { ...ends('Nothing new.'), session_crons: [] }), null, prompt);
+    assert.match(on('UserPromptSubmit', { prompt: 'yes' }), /--clear-token/);
+    assert.match(on('Stop', ends('Done.')), /--clear-token/);
+  }
+});
+
+test('a turn nobody typed that asks still marks', () => {
+  const on = session(temp());
+  on('UserPromptSubmit', { prompt: '<task-notification>' });
+  assert.match(on('Stop', ends('It failed. Shall I retry?')), /asks=yes/);
+});
+
+test('with no list of schedules, or a notification that starts otherwise, it behaves as before', () => {
+  const on = session(temp());
+  on('Stop', ends('Shall I go on?'));
+  assert.match(on('UserPromptSubmit', { prompt: 'Check the marmalade.' }), /--clear-token/);
+  assert.match(on('UserPromptSubmit', { prompt: '[task finished]' }), /--clear-token/);
+  assert.match(on('Stop', ends('Done.')), /--clear-token/);
+});
+
+test('keeps only hashes of scheduled prompts, and removes them when the session ends', () => {
+  const home = temp();
+  const on = session(home);
+  on('Stop', { ...ends('Done.'), session_crons: crons });
+  const folder = path.join(home, 'session-question');
+  const saved = fs.readFileSync(path.join(folder, fs.readdirSync(folder)[0]), 'utf8');
+  assert.match(saved, /^\{"crons":\["[0-9a-f]{64}"\],"nobody":false\}$/);
+  on('SessionEnd');
+  assert.deepStrictEqual(fs.readdirSync(folder), []);
+});
+
 test('never returns a decision, whatever happens', () => {
   for (const run of [hook(stop('Shall I go on?'), { code: 1 }), hook(stop('Shall I go on?'), { code: 2 }), hook('{')]) {
     const answer = run.out ? JSON.parse(run.out) : {};

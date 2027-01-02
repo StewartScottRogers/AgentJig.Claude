@@ -9,10 +9,15 @@ A question mark at the end of a sentence in one of the last two paragraphs, or a
 **Wrong today.** These wait and are not marked: numbered choices ending "Reply with a number.", "Type one of these:" with a list, "I need your yes before I publish.", and a question followed by two more paragraphs. This does not wait and is marked: a rhetorical "What changed?" heading.
 
 - A question to anyone counts, not only one to Stewart.
-- A later turn with no question clears the mark, also when the earlier question was never answered.
+- A later turn that somebody typed, ending with no question, clears the mark, also when the earlier question was never answered.
+- A turn nobody typed (a scheduled prompt, a finished background task, a message from another session) leaves the mark, and marks if it asks. So **an answer that arrives that way can leave the mark for up to 24 hours**; the command under *Turn it off* clears it.
 - A mark goes away by itself after 24 hours.
 
-The message is looked at in memory only. No word of it is stored or sent anywhere.
+The message is looked at in memory only. No word of it is stored or sent anywhere. To know a scheduled prompt again, a hash of it is kept in `.agentjig/session-question/` until the session ends.
+
+A message from another session that your session holds for your approval reaches no hook until you deliver it.
+
+How a prompt nobody typed is known is not documented by Claude Code. Where a release does it otherwise, every turn counts as typed.
 
 ## Put it in a project
 
