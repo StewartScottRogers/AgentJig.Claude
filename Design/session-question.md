@@ -184,6 +184,7 @@ Resumed on 2027-01-02, in a new session. The desk wait carried the line once, in
 | The first report after resuming, with the line | yes, the desk wait | marked (read in the next turn) | Right |
 | A scheduled message check, without the line | no | stayed while the turn ran | Right |
 | A finished background task (a new message), without the line | no | still there after the check, and while this turn ran | Right |
+| A second finished background task (a new message), without the line | no | still there after the one before, and while this turn ran | Right |
 
 **Parked on 2027-01-02** for the wind-down Stewart directed. Built and proven: 0.2.1, installed in this repository only.
 Left to do: the record of at least 20 turns without the line (2 recorded here, both with it), then the Engineering
