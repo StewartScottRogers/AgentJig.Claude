@@ -98,3 +98,7 @@ earlier mark unless its own last message asks again, so a real wait drops off th
 limit of condition 5, and it bites much sooner than expected. Possible answers: agents end every message with the
 `Waiting on you:` line while something waits (no code), or the tool keeps a mark until a prompt that a person typed, if
 Claude Code can tell the two apart (not looked into).
+
+Decided by the Engineering Manager on 2027-01-01: the line, in this session only, while something really waits. A real wait
+that drops off the list counts as wrong; after the first, look into telling a typed prompt from a scheduled one, and report
+before any build. The tool is not ready while a mark depends on an agent remembering the line.
