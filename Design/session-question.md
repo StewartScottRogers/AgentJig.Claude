@@ -90,3 +90,11 @@ Installed in AgentJig.Claude on 2027-01-01. Each marking is judged by hand; no m
 
 | Turn | Marked | Right? |
 |---|---|---|
+| 22:20, a report ending with a `Waiting on you:` line | yes | Right |
+| 22:29, a scheduled message check arrived | cleared | As designed, but wrong in effect: the decision was still open |
+
+**Found in the trial.** The factory's sessions check for messages on a schedule, twice an hour. Each such turn clears an
+earlier mark unless its own last message asks again, so a real wait drops off the list within 30 minutes. This is the
+limit of condition 5, and it bites much sooner than expected. Possible answers: agents end every message with the
+`Waiting on you:` line while something waits (no code), or the tool keeps a mark until a prompt that a person typed, if
+Claude Code can tell the two apart (not looked into).
