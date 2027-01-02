@@ -1,0 +1,7 @@
+// Copyright (c) 2027 Stewart Rogers. Prose CC BY-ND 4.0. See ../../LICENSE.txt.
+[preface]
+== Preface
+
+This handbook is about AgentJig.Claude, a set of tools that extend Claude Code.
+
+A chapter is written only after its tool has been used in earnest, and every command printed in it has been run.

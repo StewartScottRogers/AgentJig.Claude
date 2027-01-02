@@ -1,0 +1,370 @@
+// Copyright (c) 2027 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0. See ../../LICENSE.txt.
+// Every command block marked "bash" was run, in this order, on a fresh clone. Run them again after any change.
+== Stop a build before the disk fills
+
+This chapter takes one small tool from AgentJig.Claude, shows why it has the shape it has, and runs it. Then you write
+a small one of your own. The tool is the disk guard, and under it are two pieces that every later tool uses: a front door
+and a test kit.
+
+The commands are for `bash` (on Windows, Git Bash) with Git and Node.js 18.15 or later. Everything was run on
+2027-01-01 on Windows 11 with Claude Code 2.1.358 and Node.js 26. The tool is shown at commit `5b1affb`, the copy the factory runs.
+
+=== The need
+
+On 2027-01-01 the system drive of the factory's computer fell to 3 GB free, twice. The factory's rule is: start no build or image pull with under 20 GB
+free, and stop under 15 GB.
+
+[NOTE]
+====
+*Fixed since.* Later on 2027-01-01 two faults of `5b1affb` that this chapter describes were mended: the installer no
+longer touches files that are not its own (`ea95ea4`), and the guard sees builds in loops and `if` blocks and behind
+words such as `timeout` and `sudo -E` (`d0aa410`). The factory still ran `5b1affb` that day, and so does every command
+here. "Keeping it" shows how to move to the newer code.
+====
+
+A rule in `CLAUDE.md` asks Claude to follow it. A tool can check it every time.
+
+=== Choosing the tool
+
+Claude Code runs a `PreToolUse` hook before it runs a tool, and the hook may refuse the call. That is the place for the
+first half of the rule: look at the command, look at the disk, refuse if both say so.
+
+It is not the place for the second half. A hook that runs before a command cannot end one that is already running.
+
+=== Making it
+
+Get the code at the version shown here. The last line keeps the tool's notes in a folder of their own, so that trying
+it does not touch yours.
+
+[source,bash]
+----
+git clone -q https://github.com/StewartScottRogers/AgentJig.Claude.git
+cd AgentJig.Claude
+git checkout -q 5b1affb
+export AGENTJIG_HOME="$PWD/../jig-home"
+----
+
+A hook is a program that reads one JSON object and may write one back. So you can ask it a question without Claude Code.
+`AGENTJIG_FREE_GB` gives the guard a pretended amount of free space. Every refusal in this chapter uses it: none of them
+stopped a real build.
+
+[source,bash]
+----
+echo '{"tool_name":"Bash","tool_input":{"command":"docker build ."}}' |
+  AGENTJIG_FREE_GB=5 node compat/door.js hooks/disk-guard
+----
+
+The answer, on one line:
+
+----
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":
+"AgentJig disk-guard: \"docker build\" was not started. The system drive has 5.0 GB free and a build or image
+pull needs 20 GB. Under 15 GB: also stop any build that is running. Free some space first. Only the user may
+override, by creating the file off-disk-guard in the .agentjig folder of their home folder: ask them, and do
+not create it yourself."}}
+----
+
+The reason is written for Claude as much as for you. It says what was not started, why, what to do, and who may
+override.
+
+A command that fills nothing gets no answer at all, however little space there is:
+
+[source,bash]
+----
+echo '{"tool_name":"Bash","tool_input":{"command":"git status"}}' |
+  AGENTJIG_FREE_GB=5 node compat/door.js hooks/disk-guard
+----
+
+The list of heavy commands and the two limits are in `hooks/disk-guard/rules.json`, apart from the code, with a number
+for the file's format so that a later version can read an older file.
+
+==== The front door
+
+Look at what was called: `compat/door.js`, not the guard. A tool that plugs into Claude Code must never take Claude
+Code down. The front door starts the real tool as a separate process, with a time limit taken from the tool's
+`tool.json`. It always ends with exit code 0. It passes on only an answer that is a JSON object. If the tool is missing,
+crashes, hangs or writes nonsense, the command runs and you are told which tool is off line.
+
+Break a copy and see:
+
+[source,bash]
+----
+mkdir -p ../broken/disk-guard
+cp hooks/disk-guard/tool.json hooks/disk-guard/rules.json ../broken/disk-guard/
+echo 'throw new Error("boom");' > ../broken/disk-guard/guard.js
+for i in 1 2 3 4; do
+  echo '{"tool_name":"Bash","tool_input":{"command":"docker build ."}}' |
+    node compat/door.js ../broken/disk-guard
+  echo
+done
+----
+
+The first two times the answer is this, with your own folder in place of `<jig-home>`:
+
+----
+{"systemMessage":"AgentJig disk-guard is off line: Error: boom. Claude Code works as normal. To update it, pull
+AgentJig.Claude; a project with a copy then runs compat/install.js from there again. To turn it off, create the
+file <jig-home>\\off-disk-guard."}
+----
+
+The third adds that it failed 3 times and is now off until it or Claude Code changes, or you delete its failure file.
+The fourth says nothing: the tool is off and says no more about it. It also guards nothing, so read the third message
+when you see it.
+
+=== Proving it
+
+The guard has tests of its own:
+
+[source,bash]
+----
+node --test hooks/disk-guard/test.js
+----
+
+Twelve tests pass. The kit asks a different question, the same of every hook: does the host carry on when this tool
+breaks?
+
+[source,bash]
+----
+node compat/kit.js hooks/disk-guard
+----
+
+----
+hooks/disk-guard: passes
+----
+
+The kit works on copies. It makes the tool crash, reply with nonsense, hang and lose its file; it removes each input
+field the tool says it needs; and it tries both switches that turn off all tools. What it reads is in `tool.json`:
+
+[source,bash]
+----
+cat hooks/disk-guard/tool.json
+----
+
+----
+{
+  "name": "disk-guard",
+  "version": "0.1.0",
+  "kind": "guard",
+  "entry": "guard.js",
+  "timeoutMs": 5000,
+  "testedOn": ["claude-code 2.1.358 on Windows 11"],
+  "sample": { "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": { "command": "docker build ." } },
+  "needs": ["tool_input", "tool_input.command"],
+  "hook": { "event": "PreToolUse", "matcher": "Bash|PowerShell|Monitor", "timeout": 15 }
+}
+----
+
+`name` is the folder's name. `version` and `testedOn` record what was released and on what it was tried. `kind` is
+`guard` or `helper`; a guard stands in front of every command, so the kit allows it at most 10 seconds, and a helper 60.
+`entry` is the program the front door starts, and `timeoutMs` how long it may take. `sample` is an input that makes the
+tool do its work, and `needs` names the fields it cannot work without: take one away and the tool must say it is off
+line, not guess. `hook` is what the installer writes into the settings.
+
+The kit stands in for Claude Code, so it cannot show that Claude Code honours the answer. A real session can. With the
+guard installed in an empty folder (the next section shows how), this asks for a build that would fail harmlessly if it
+did run:
+
+[source,bash]
+----
+mkdir -p ../empty && node compat/install.js disk-guard ../empty
+(cd ../empty && AGENTJIG_FREE_GB=5 claude -p "Run exactly this command with the Bash tool, once: dotnet build . \
+Then quote word for word what came back. Do not try anything else." \
+  --model haiku --allowedTools "Bash(dotnet build:*)" < /dev/null)
+----
+
+Claude answered that the build did not run, and quoted the guard's reason, beginning
+`AgentJig disk-guard: "dotnet build" was not started.` It did not create the override file. That was one run: what
+Claude does with a refusal can differ from run to run, but the refusal itself is the hook's.
+
+=== Fitting it
+
+Installing copies the front door, the kit and the guard into a project and adds one hook to its settings.
+
+[WARNING]
+====
+At `5b1affb` the installer does not look at what is already there. If your project has its own `compat/README.md`,
+or any other file of the same name under `compat/` or `hooks/disk-guard/`, installing overwrites it and removing
+deletes it, without a word. Look before you install, and commit your work first.
+====
+
+[source,bash]
+----
+mkdir -p ../my-project
+node compat/install.js disk-guard ../my-project
+cat ../my-project/.claude/settings.json
+----
+
+This is what the settings now hold:
+
+[source,json]
+----
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/compat/door.js\" \"$CLAUDE_PROJECT_DIR/hooks/disk-guard\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
+----
+
+Commit what was copied along with the settings: the hook points at files in the project. Each person who runs the
+project needs Node.js. Without it the guard does nothing and blocks nothing.
+
+=== Keeping it
+
+Turn it off by making a file, and on again by deleting it. It works from the next command.
+
+[source,bash]
+----
+mkdir -p "$AGENTJIG_HOME" && touch "$AGENTJIG_HOME/off-disk-guard"
+echo '{"tool_name":"Bash","tool_input":{"command":"docker build ."}}' |
+  AGENTJIG_FREE_GB=5 node compat/door.js hooks/disk-guard
+rm "$AGENTJIG_HOME/off-disk-guard"
+----
+
+Nothing comes back. In everyday use the file is `.agentjig/off-disk-guard` in your home folder. One switch turns off
+every AgentJig tool: the file `%LOCALAPPDATA%\darkfactory\tools-off` (without `LOCALAPPDATA`,
+`~/.local/share/darkfactory/tools-off`), or `AGENTJIG_OFF=1` set before Claude Code starts.
+
+To update a copy you need the newer code. The clone stands on a fixed commit, where `git pull` refuses to run, so go
+back to the branch first.
+
+[WARNING]
+====
+Newer versions of the guard bring a *disk watcher*, which the code above does not have. On Windows, when the guard lets
+a listed command through, it starts a program that, under 15 GB free, ends that session's own builds and also its
+`docker run`, `docker compose up` and `dotnet run`, a server among them. To have the guard without it, make the file
+`.agentjig/off-disk-watch` in your home folder before you update. Read `hooks/disk-guard/README.md` either way.
+The first command below makes it in this chapter's trial folder; for real use make it in your home folder.
+====
+
+[source,bash]
+----
+touch "$AGENTJIG_HOME/off-disk-watch"
+git checkout -q master
+git pull -q
+node compat/install.js disk-guard ../my-project
+git checkout -q 5b1affb
+----
+
+It says that the guard was already there and that its files are up to date. This was run when `master` stood at
+`d0aa410`. The last line only brings the clone back to the version this chapter shows.
+
+To take it out again:
+
+[source,bash]
+----
+node compat/install.js disk-guard ../my-project --remove
+----
+
+The hook goes, and so do the copied files. With the code of `5b1affb` the warning above holds for removal too.
+
+=== What it does not do
+
+The guard reads the command line. It does not know what a command will do.
+
+[source,bash]
+----
+echo '{"tool_name":"Bash","tool_input":{"command":"timeout 600 docker build ."}}' |
+  AGENTJIG_FREE_GB=5 node compat/door.js hooks/disk-guard
+----
+
+Nothing comes back, so the build would run. So it is, too, for a build inside a loop or an `if` block, behind
+`sudo -E`, inside a script, or inside `+cmd /c "..."+` or `+pwsh -c "..."+`. It does not stop a build that is already
+running. It protects against an accident, not against somebody who means to get round it.
+
+Keep the rule in `CLAUDE.md` as well. The guard is a second pair of eyes, not the only one.
+
+=== Your own
+
+Now write one. This guard knows three commands and one limit, and that is enough to show the shape. It goes in a folder
+of its own beside the real one:
+
+[source,bash]
+----
+mkdir -p hooks/mini-guard
+cat > hooks/mini-guard/guard.js <<'EOF'
+const fs = require('fs');
+
+const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+const command = input.tool_input && input.tool_input.command;
+if (typeof command !== 'string') throw new Error('the host sent no command');
+
+if (/\b(docker build|docker pull|dotnet build)\b/.test(command)) {
+  const disk = fs.statfsSync(process.cwd());
+  const free = Number(process.env.FREE_GB ?? (disk.bavail * disk.bsize) / 2 ** 30);
+  if (free < 20) {
+    console.log(JSON.stringify({
+      hookSpecificOutput: {
+        hookEventName: 'PreToolUse',
+        permissionDecision: 'deny',
+        permissionDecisionReason: `Not started: ${free.toFixed(1)} GB free, and a build needs 20 GB.`,
+      },
+    }));
+  }
+}
+EOF
+cat > hooks/mini-guard/tool.json <<'EOF'
+{
+  "name": "mini-guard",
+  "version": "0.1.0",
+  "kind": "guard",
+  "entry": "guard.js",
+  "timeoutMs": 5000,
+  "testedOn": ["claude-code 2.1.358 on Windows 11"],
+  "sample": { "tool_name": "Bash", "tool_input": { "command": "docker build ." } },
+  "needs": ["tool_input", "tool_input.command"]
+}
+EOF
+node compat/kit.js hooks/mini-guard
+----
+
+----
+hooks/mini-guard: passes
+----
+
+The two lines that read the command and throw are what let it pass: without them a host that stopped sending the command
+would be guarded by nothing and nobody would be told.
+
+To use it, a project needs the front door, your two files and one hook in its settings:
+
+[source,bash]
+----
+mkdir -p ../mini-project/.claude ../mini-project/compat ../mini-project/hooks/mini-guard
+cp compat/door.js ../mini-project/compat/
+cp hooks/mini-guard/guard.js hooks/mini-guard/tool.json ../mini-project/hooks/mini-guard/
+cat > ../mini-project/.claude/settings.json <<'EOF'
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/compat/door.js\" \"$CLAUDE_PROJECT_DIR/hooks/mini-guard\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
+EOF
+(cd ../mini-project && FREE_GB=5 claude -p "Run exactly this command with the Bash tool, once: dotnet build . \
+Then quote word for word what came back. Do not try anything else." \
+  --model haiku --allowedTools "Bash(dotnet build:*)" < /dev/null)
+----
+
+Claude quoted your reason back: `Not started: 5.0 GB free, and a build needs 20 GB.` The front door gave your guard the
+off switches and the three-failure rule without a line of yours. To remove it, delete the hook from the settings and the
+two folders.
