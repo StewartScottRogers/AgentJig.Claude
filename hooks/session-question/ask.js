@@ -25,7 +25,7 @@ function asks(message) {
 }
 
 // How a prompt that Claude Code put in itself begins.
-const NOBODY = ['<task-notification>', '<cross-session-message'];
+const NOBODY = ['<task-notification>', '<cross-session-message', '[Cross-session '];
 const hash = text => crypto.createHash('sha256').update(text.trim()).digest('hex');
 const home = () => process.env.AGENTJIG_HOME || path.join(os.homedir(), '.agentjig');
 

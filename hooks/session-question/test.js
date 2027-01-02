@@ -88,7 +88,8 @@ const ends = message => ({ last_assistant_message: message });
 const crons = [{ id: 'a', schedule: '* * * * *', recurring: true, prompt: 'Check the marmalade.' }];
 
 test('a turn nobody typed neither clears a mark nor, asking nothing, ends it', () => {
-  for (const prompt of ['<task-notification>\n<task-id>x</task-id>', '<cross-session-message from="x">hi', 'Check the marmalade.']) {
+  for (const prompt of ['<task-notification>\n<task-id>x</task-id>', '<cross-session-message from="x">hi',
+    '[Cross-session delivery notice] held', 'Check the marmalade.']) {
     const home = temp();
     const on = session(home);
     assert.match(on('Stop', { ...ends('Shall I go on?'), session_crons: crons }), /asks=yes/);

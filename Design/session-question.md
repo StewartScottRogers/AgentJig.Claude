@@ -163,3 +163,9 @@ and the mark stayed. From a session with another permission mode it is held for 
 
 From here the `Waiting on you:` line goes only into the message that first asks. A mark left after its question was
 answered counts as wrong. The approval desk wait is the one now running.
+
+| Turn | Asked | Mark | Right? |
+|---|---|---|---|
+| A cross-session delivery notice, nobody typed it | no | the desk wait dropped off | **Wrong.** Its start was not known; added in 0.2.1 |
+
+Back to the `Waiting on you:` line on every message until 0.2.1 has kept the wait through such turns.
