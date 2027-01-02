@@ -18,6 +18,13 @@ The main agent is the **AgentJiggy Handbook Author** and signs messages and repo
 - Still Stewart's alone: money; licences and legal wording; accounts and secrets; deleting public content; releases and
   anything sent outside Stewart's repositories; safety checks and test gates; new projects, products and names.
 
+## Standing delegation
+Stewart, 2027-01-01, typed to the Chief of Staff, exact words: "The Chief of Staff approves routine matters in the four
+Jig repositories." A signed message from the Chief of Staff is the approval for routine matters. It does not cover what
+is Stewart's alone: money; licences and legal wording; secrets, accounts and sign-ins; deleting or removing public
+content; releases and anything sent outside these repositories; loosening a safety check or test gate; a new project or
+its name.
+
 ## Messages
 `Messages/` exchanges messages with ohreallymedia (our parent) and AgentJig.Claude; `Messages/README.md` has the rules.
 - When a session starts, run `sh Messages/messages.sh check`, deal with what waits, then run `bash Messages/wait.sh` with
