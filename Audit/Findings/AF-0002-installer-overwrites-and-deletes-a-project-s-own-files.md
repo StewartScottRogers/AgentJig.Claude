@@ -11,3 +11,5 @@ tasks: BL-014
 To see it: put a file of your own at `compat/README.md` in a folder, install the disk guard there, then remove it. The
 file holds our text after the first step and is gone after the second. Nothing is said. A file that Git does not track
 cannot be got back.
+
+Fixed by BL-014 on 2027-01-01.

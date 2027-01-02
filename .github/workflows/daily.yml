@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0 # the installer tells our files by their history
 
       - name: Install the newest Claude Code
         shell: pwsh

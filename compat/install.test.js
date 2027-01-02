@@ -64,6 +64,51 @@ test('installing again brings an older entry up to date', () => {
   assert.match(current, /Pulling the latest changes/);
 });
 
+const repo = path.resolve(__dirname, '..');
+const put = (folder, file, text) => {
+  fs.mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
+  fs.writeFileSync(path.join(folder, file), text);
+};
+const get = (folder, file) => fs.readFileSync(path.join(folder, file), 'utf8');
+
+test('a file of the project under our name stops the installation before anything is written', () => {
+  const folder = repository(theirs);
+  put(folder, 'compat/README.md', 'OUR OWN NOTES\n');
+  const settings = read(folder);
+  const done = spawnSync(process.execPath, [path.join(__dirname, 'install.js'), 'disk-guard', folder], { encoding: 'utf8' });
+  assert.strictEqual(done.status, 1);
+  assert.match(done.stderr, /Nothing was installed.*compat\/README\.md/);
+  assert.strictEqual(get(folder, 'compat/README.md'), 'OUR OWN NOTES\n');
+  assert.strictEqual(read(folder), settings);
+  assert.strictEqual(has(folder, 'compat/door.js'), false);
+  assert.strictEqual(has(folder, 'hooks'), false);
+});
+
+test('removing leaves a file that was changed, and says so', () => {
+  const folder = repository();
+  install('disk-guard', folder);
+  put(folder, 'hooks/disk-guard/rules.json', '{"schema":1,"mine":true}\n');
+  put(folder, 'compat/my-notes.txt', 'mine\n');
+  assert.match(install('disk-guard', folder, '--remove'), /Left in place.*rules\.json/);
+  assert.match(get(folder, 'hooks/disk-guard/rules.json'), /mine/);
+  assert.strictEqual(get(folder, 'compat/my-notes.txt'), 'mine\n');
+  assert.strictEqual(has(folder, 'hooks/disk-guard/guard.js'), false);
+});
+
+test('an installed copy of 0.1.0 updates, also with Windows line ends', () => {
+  const folder = repository();
+  const git = (...args) => spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8' });
+  // 8650b7a is the commit ohreallymedia installed 0.1.0 from.
+  const old = git('ls-tree', '-r', '--name-only', '8650b7a', '--', 'compat', 'hooks/disk-guard');
+  assert.strictEqual(old.status, 0, `this test needs the history: ${old.stderr}`);
+  const files = old.stdout.split('\n').filter(file => file && !file.endsWith('test.js'));
+  assert.ok(files.includes('hooks/disk-guard/guard.js'));
+  for (const file of files) put(folder, file, git('show', `8650b7a:${file}`).stdout.replace(/\n/g, '\r\n'));
+  install('disk-guard', folder);
+  assert.strictEqual(get(folder, 'hooks/disk-guard/guard.js'), fs.readFileSync(path.join(repo, 'hooks/disk-guard/guard.js'), 'utf8'));
+  assert.strictEqual(has(folder, 'hooks/disk-guard/watch.js'), true);
+});
+
 test('removing gives the repository back', () => {
   const folder = repository(theirs);
   install('disk-guard', folder);
