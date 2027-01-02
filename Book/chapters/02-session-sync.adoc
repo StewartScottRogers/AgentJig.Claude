@@ -8,6 +8,12 @@ the front door and the test kit of the last chapter, which are not explained aga
 The same versions apply: commit `5b1affb`, `bash` (on Windows, Git Bash), Git, Node.js 26, Claude Code 2.1.358 on
 Windows 11, run on 2027-01-01.
 
+[NOTE]
+====
+*Fixed since.* Later on 2027-01-01 the installer of `5b1affb`, which can overwrite a project's own files, was mended
+(`ea95ea4`).
+====
+
 === The need
 
 Each of the factory's repositories pulls when a session starts. It did so with one line in `.claude/settings.json`:
@@ -133,8 +139,16 @@ node compat/install.js session-sync ../my-project
   --model haiku < /dev/null)
 ----
 
-The answer was `marmalade`. The word is also in the stand-in script, but Claude opened no file: in a second run that
-listed its steps there was no tool call, and the hook's output held the word.
+The answer was `marmalade`. The word is also in the stand-in script, so take away Claude's means of reading it: no
+tools, and no MCP servers.
+
+[source,bash]
+----
+(cd ../my-project && claude -p "What is the word of the day? Answer with the word, or NONE." \
+  --model haiku --tools "" --strict-mcp-config < /dev/null)
+----
+
+The answer was `marmalade` again. With nothing to read files with, it can only have come through the hook.
 
 === Fitting it
 
@@ -185,10 +199,102 @@ node compat/install.js session-sync ../my-project --remove
 cat ../my-project/.claude/settings.json
 ----
 
-To update a copy, pull AgentJig.Claude and run the install command again.
+The settings now hold this:
+
+----
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/Messages/messages.sh\" sync || true",
+            "timeout": 60,
+            "statusMessage": "Pulling the latest changes from GitHub..."
+          }
+        ]
+      }
+    ]
+  }
+}
+----
+
+If your project never had that line, delete the `SessionStart` entry: it calls a script you may not have.
+
+To update a copy, go back to the branch first, because `git pull` refuses to run on the fixed commit:
+`git checkout master`, `git pull`, then the install command again.
 
 === What it does not do
 
 It runs the script and reports. It does not check that the script did what it said, and it does not pull anything itself.
 A checkout that the script will not touch, because it holds changes, stays as it is. It needs `sh` on the path, as the
 old line did, and now Node.js too: without Node.js nothing is pulled at session start.
+
+=== Your own
+
+The factory's tool runs the factory's script. Yours can run Git itself. It pulls only when that is a plain step forward,
+and says what happened:
+
+[source,bash]
+----
+mkdir -p hooks/mini-sync
+cat > hooks/mini-sync/sync.js <<'EOF'
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+
+const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+if (input.hook_event_name !== 'SessionStart') throw new Error('the host sent no SessionStart event');
+if (typeof input.cwd !== 'string') throw new Error('the host sent no folder');
+
+const project = process.env.CLAUDE_PROJECT_DIR || input.cwd;
+if (!fs.existsSync(path.join(project, '.git'))) process.exit(0);
+
+const run = spawnSync('git', ['-C', project, 'pull', '--ff-only'], { encoding: 'utf8', timeout: 45000 });
+if (run.error) throw run.error;
+const said = run.status === 0 ? run.stdout.trim() : `git pull failed: ${run.stderr.trim().split('\n')[0]}`;
+console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: said } }));
+EOF
+cat > hooks/mini-sync/tool.json <<'EOF'
+{
+  "name": "mini-sync",
+  "version": "0.1.0",
+  "kind": "helper",
+  "entry": "sync.js",
+  "timeoutMs": 50000,
+  "testedOn": ["claude-code 2.1.358 on Windows 11"],
+  "sample": { "hook_event_name": "SessionStart", "source": "startup", "cwd": "compat" },
+  "needs": ["hook_event_name", "cwd"]
+}
+EOF
+node compat/kit.js hooks/mini-sync
+----
+
+The kit says `hooks/mini-sync: passes`. Its sample names a folder with no `.git`, so the test pulls nothing. Now give it
+a repository with somewhere to pull from, ask, then break the address and ask again:
+
+[source,bash]
+----
+git init -q ../origin
+git -C ../origin -c user.name=Reader -c user.email=reader@example.invalid commit -q --allow-empty -m first
+git clone -q ../origin ../pulled
+ask() {
+  echo '{"hook_event_name":"SessionStart","source":"startup","cwd":"."}' |
+    CLAUDE_PROJECT_DIR="$PWD/../pulled" node compat/door.js hooks/mini-sync
+  echo
+}
+ask
+git -C ../pulled remote set-url origin ../nowhere
+ask
+----
+
+----
+{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Already up to date."}}
+{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"git pull failed: fatal: '../nowhere'
+does not appear to be a git repository"}}
+----
+
+Put it in a project as you did the mini guard: copy `compat/door.js` and `hooks/mini-sync/`, and add the hook under
+`SessionStart` with the matcher `startup|resume|clear`.
