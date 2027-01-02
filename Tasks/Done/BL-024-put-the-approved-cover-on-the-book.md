@@ -1,5 +1,5 @@
 ---
-id: BL-006
+id: BL-024
 title: Put the approved cover on the book
 priority: Normal
 assignee: Claude
@@ -8,7 +8,7 @@ touches: [Book]
 created: 2027-01-01
 completed: 2027-01-01
 ---
-# BL-006: Put the approved cover on the book
+# BL-024: Put the approved cover on the book
 
 ## Goal
 
@@ -38,3 +38,4 @@ A change to the drawing is the Artist's.
 - 2027-01-01: Open for Stewart: the file says all rights reserved; `LICENSE.txt` puts the book's images under CC BY-ND.
 - 2027-01-01: Settled. Stewart, quoted by the Engineering Manager: "Use what eer the existing books use." Added THE MARK to `LICENSE.txt` and said the same in the book.
 - 2027-01-01: Doing -> Done. The Artist's cover opens the book, unchanged; built and looked at; LICENSE.txt reserves it.
+- 2027-01-01: Was AgentJiggy.Claude BL-006; renumbered to BL-024 when the repositories were joined, with the numbers it names.

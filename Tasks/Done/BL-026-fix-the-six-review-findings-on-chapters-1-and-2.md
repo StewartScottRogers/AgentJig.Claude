@@ -1,5 +1,5 @@
 ---
-id: BL-008
+id: BL-026
 title: Fix the six review findings on chapters 1 and 2
 priority: High
 assignee: Claude
@@ -8,7 +8,7 @@ touches: [Book]
 created: 2027-01-01
 completed: 2027-01-01
 ---
-# BL-008: Fix the six review findings on chapters 1 and 2
+# BL-026: Fix the six review findings on chapters 1 and 2
 
 ## Goal
 
@@ -35,3 +35,4 @@ that removal leaves; proof that the hook supplied the word; `tool.json` printed 
   `timeout` and `sudo -E` cases are refused, `cmd /c`, `pwsh -c` and scripts are not, and an own `compat/README.md` stops
   the installation. The pin stays at 5b1affb, the factory's copy, with a dated note.
 - 2027-01-01: Doing -> Done. The six findings are fixed and both chapters' commands were run again.
+- 2027-01-01: Was AgentJiggy.Claude BL-008; renumbered to BL-026 when the repositories were joined, with the numbers it names.

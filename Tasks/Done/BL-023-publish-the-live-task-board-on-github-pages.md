@@ -1,5 +1,5 @@
 ---
-id: BL-005
+id: BL-023
 title: Publish the live task board on GitHub Pages
 priority: High
 assignee: Claude
@@ -8,7 +8,7 @@ touches: [.github]
 created: 2027-01-01
 completed: 2027-01-01
 ---
-# BL-005: Publish the live task board on GitHub Pages
+# BL-023: Publish the live task board on GitHub Pages
 
 ## Goal
 
@@ -30,3 +30,4 @@ change). The workflow is `.github/workflows/pages.yml`.
 - 2027-01-01: Created.
 - 2027-01-01: Backlog -> Doing. Criteria at claim: 9a7dae35.
 - 2027-01-01: Doing -> Done. Pages is on (workflow build), pages.yml run 53188741666 passed, and the address answers 200 with the board.
+- 2027-01-01: Was AgentJiggy.Claude BL-005; renumbered to BL-023 when the repositories were joined, with the numbers it names.

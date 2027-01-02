@@ -1,5 +1,5 @@
 ---
-id: BL-003
+id: BL-021
 title: Make the session-start hook meet the compatibility standard
 priority: Normal
 assignee: Claude
@@ -8,7 +8,7 @@ touches: [.claude/settings.json]
 created: 2027-01-01
 completed: 2027-01-01
 ---
-# BL-003: Make the session-start hook meet the compatibility standard
+# BL-021: Make the session-start hook meet the compatibility standard
 
 ## Goal
 
@@ -42,3 +42,4 @@ and holding back host updates and the shared test kit are built elsewhere (Agent
   2.1.358 session in a scratch copy with a stand-in `messages.sh` received its output. Not seen yet: a normal session
   start in this repository.
 - 2027-01-01: Doing -> Done. The session-start sync runs behind AgentJig.Claude's front door; the kit passes and a real session received its output.
+- 2027-01-01: Was AgentJiggy.Claude BL-003; renumbered to BL-021 when the repositories were joined, with the numbers it names.

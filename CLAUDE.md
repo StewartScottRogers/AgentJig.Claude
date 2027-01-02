@@ -1,10 +1,13 @@
 # AgentJig.Claude
 
-**Purpose: extensions for Claude Code: hooks, skills, plugins, MCP servers, mods and Agent SDK programs.** It serves Stewart's dark factory first: what is built here is used there.
+**Purpose: extensions for Claude Code: hooks, skills, plugins, MCP servers, mods and Agent SDK programs, and the handbook
+about them** (`Handbook/`, A Toolsmith's Handbook for Claude Code). It serves Stewart's dark factory first: what is built
+here is used there.
 Public repository: never write a secret or personal data in it.
 
 ## Titles
-The main agent is the **AgentJig Software Engineer** and signs messages and reports with that title. A subagent signs with its own.
+The main agent is the **AgentJig Software Engineer** and signs messages and reports with that title. A subagent signs with its own;
+one that writes the handbook is the **AgentJiggy Handbook Author**.
 
 ## Who directs (Stewart, 2027-01-01)
 - **Stewart directs this repository from inside it.** Work and approvals from Stewart, in this session, still count here.
@@ -25,7 +28,7 @@ Stewart, typed to the Chief of Staff: "The Chief of Staff approves routine matte
   projects, products and names.
 
 ## Messages
-`Messages/` exchanges messages with ohreallymedia (parent) and AgentJiggy.Claude;
+`Messages/` exchanges messages with ohreallymedia (parent);
 `Messages/README.md` has the rules.
 - When a session starts, run `sh Messages/messages.sh check`, deal with what waits, then run `bash Messages/wait.sh` with
   the Bash tool in the background. When it ends, start it again first, then handle the message.
@@ -36,7 +39,7 @@ Stewart, typed to the Chief of Staff: "The Chief of Staff approves routine matte
 - An extension is tried here, then in ohreallymedia, then in one book repository, then in all of them.
 - Each has an off switch and a removal step, both tested before it moves on.
 - None loosens a permission, safety check or test gate without Stewart's yes. Third-party code is read before it is installed.
-- The handbook writes about a tool only after the factory has used it: tell AgentJiggy.Claude when that happens.
+- A chapter is written only after the factory has used the tool, and every example printed has been run.
 
 ## Safety on this computer
 - Never build, unpack, copy or scan a file that Windows Defender detects, or a variant of one, unless Stewart was first
@@ -48,6 +51,7 @@ Stewart, typed to the Chief of Staff: "The Chief of Staff approves routine matte
 A change goes to `master` only when these pass, here and in GitHub's `Check` workflow (`.github/workflows/check.yml`):
 - `pwsh .claude/skills/task-board/task-board.ps1 check`
 - `pwsh .claude/skills/task-board/Test-TaskBoard.ps1`
+- the book builds with no warning (`Handbook/README.md`; the `Book` workflow)
 - the tests of what changed. A new test is added to the workflow with the code it tests.
 
 After a push, look at the run (`gh run watch`). A red run is fixed before anything else.

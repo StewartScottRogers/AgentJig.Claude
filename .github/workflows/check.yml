@@ -1,10 +1,9 @@
-# The checks a change must pass (CLAUDE.md, Gates), after every push to master and on every pull request.
+# The checks a change must pass (CLAUDE.md, Gates), after every push and on every pull request.
 name: Check
 
 on:
   pull_request:
   push:
-    branches: [master]
   workflow_dispatch:
 
 # A pull request can come from anybody, so its code gets no right to change anything here.

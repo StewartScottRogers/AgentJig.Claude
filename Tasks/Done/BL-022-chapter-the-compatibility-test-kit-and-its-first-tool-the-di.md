@@ -1,14 +1,14 @@
 ---
-id: BL-004
+id: BL-022
 title: Chapter: the compatibility test kit and its first tool, the disk guard
 priority: Normal
 assignee: Claude
-depends-on: [BL-002]
+depends-on: [BL-020]
 touches: [Book]
 created: 2027-01-01
 completed: 2027-01-01
 ---
-# BL-004: Chapter: the compatibility test kit and its first tool, the disk guard
+# BL-022: Chapter: the compatibility test kit and its first tool, the disk guard
 
 ## Goal
 
@@ -40,3 +40,4 @@ in both (its `Gap/Findings/`).
   Git Bash, Claude Code 2.1.358, one of the blocks a headless session). Output matched the text. The two faults the chapter
   warns of were reproduced separately (AF-0001, AF-0002 of AgentJig.Claude). The watcher is left out.
 - 2027-01-01: Doing -> Done. Chapter 1 is in the book, which builds, and its commands were run.
+- 2027-01-01: Was AgentJiggy.Claude BL-004; renumbered to BL-022 when the repositories were joined, with the numbers it names.

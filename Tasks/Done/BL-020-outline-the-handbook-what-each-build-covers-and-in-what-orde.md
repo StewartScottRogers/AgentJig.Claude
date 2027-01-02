@@ -1,5 +1,5 @@
 ---
-id: BL-002
+id: BL-020
 title: Outline the handbook: what each build covers and in what order
 priority: Normal
 assignee: Claude
@@ -8,7 +8,7 @@ touches: []
 created: 2027-01-01
 completed: 2027-01-01
 ---
-# BL-002: Outline the handbook: what each build covers and in what order
+# BL-020: Outline the handbook: what each build covers and in what order
 
 ## Goal
 
@@ -32,3 +32,4 @@ A Toolsmith's Handbook: the need, choosing the tool, making it, proving it, fitt
 - 2027-01-01: Backlog -> Doing. Criteria at claim: 3e10f3ea fca6a28c.
 - 2027-01-01: Engineering Manager's answer: "Yes to these builds and this order. (b) Yes, one chapter for the disk guard and the kit." Stewart may overrule.
 - 2027-01-01: Doing -> Done. Book/outline.md lists the three builds with need and tool, and the Engineering Manager agreed it.
+- 2027-01-01: Was AgentJiggy.Claude BL-002; renumbered to BL-020 when the repositories were joined, with the numbers it names.

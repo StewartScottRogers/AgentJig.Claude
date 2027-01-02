@@ -1,5 +1,5 @@
 ---
-id: BL-001
+id: BL-019
 title: Finish the factory setup: book build, checks on GitHub, audits and the live board
 priority: High
 assignee: Claude
@@ -8,7 +8,7 @@ touches: []
 created: 2027-01-01
 completed: 2027-01-01
 ---
-# BL-001: Finish the factory setup: book build, checks on GitHub, audits and the live board
+# BL-019: Finish the factory setup: book build, checks on GitHub, audits and the live board
 
 ## Goal
 
@@ -35,3 +35,4 @@ Setup by the Chief of Staff gave rules, messages, start script, licences and boa
 - 2027-01-01: Created.
 - 2027-01-01: Backlog -> Doing. Criteria at claim: 273a5267 d8946d13 385cdeb9.
 - 2027-01-01: Doing -> Done. The book builds from one command here and on GitHub, the board check passes on GitHub, and the board page waits for Stewart to switch Pages on.
+- 2027-01-01: Was AgentJiggy.Claude BL-001; renumbered to BL-019 when the repositories were joined, with the numbers it names.

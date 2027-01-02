@@ -10,4 +10,13 @@ Nothing is released yet. Here so far, used in this repository only:
 - [Approval desk](Design/approval-desk.md): a design only, waiting for a decision.
 
 The [task board](https://stewartscottrogers.github.io/AgentJig.Claude/) shows what is next.
-Its companion is [AgentJiggy.Claude](https://github.com/StewartScottRogers/AgentJiggy.Claude).
+The [handbook](Handbook/README.md), A Toolsmith's Handbook for Claude Code, is about these tools.
+
+## Licences
+
+| What | Licence |
+|---|---|
+| Everything outside `Handbook/` | Apache 2.0, [LICENSE](LICENSE) |
+| The handbook's text and images | CC BY-ND 4.0, [Handbook/LICENSE.txt](Handbook/LICENSE.txt) |
+| The handbook's example code | Apache 2.0, [Handbook/LICENSE-CODE.txt](Handbook/LICENSE-CODE.txt) |
+| The Piggy drawing and the cover | All rights reserved, [Handbook/LICENSE.txt](Handbook/LICENSE.txt) |
