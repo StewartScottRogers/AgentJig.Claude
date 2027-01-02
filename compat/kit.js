@@ -6,7 +6,9 @@
 //   node compat/kit.js --all <folder of tool folders>
 //
 // A tool's tool.json has: name (its folder's name), version, kind (guard or helper), entry, timeoutMs, testedOn,
-// sample (a host input that makes it do its work) and needs (the fields of that input it cannot work without).
+// sample (a host input that makes it do its work), needs (the fields of that input it cannot work without) and reaches
+// ({ programs, network }: what it starts by name and whether it fetches). A tool that reaches outside also has outside
+// ({ files }): a project in which the sample makes it do so.
 
 const fs = require('fs');
 const os = require('os');
@@ -48,6 +50,11 @@ function check(folder) {
   if (!tool.sample) problems.push('tool.json: sample is missing');
   if (!Array.isArray(tool.needs) || !tool.needs.length) problems.push('tool.json: needs must name at least one field');
   if (!tool.entry || !fs.existsSync(path.join(folder, tool.entry))) problems.push('tool.json: entry is not a file of the tool');
+  const reaches = Array.isArray(tool.reaches?.programs) && typeof tool.reaches.network === 'boolean';
+  if (!reaches) problems.push('tool.json: reaches must list the programs it starts and say whether it fetches');
+  else if ((tool.reaches.programs.length || tool.reaches.network) && !tool.outside?.files) {
+    problems.push('tool.json: outside must give a project in which it starts them');
+  }
   if (problems.length) return problems;
 
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-'));
@@ -64,9 +71,12 @@ function check(folder) {
   // Calls the tool as the host does.
   function call(where, input, home, env = {}) {
     const started = Date.now();
+    const all = { ...process.env, CLAUDE_PROJECT_DIR: '', CLAUDE_PID: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env };
+    // Windows spells it Path.
+    if (env.PATH !== undefined) for (const key of Object.keys(all)) if (key !== 'PATH' && key.toUpperCase() === 'PATH') delete all[key];
     const run = spawnSync(process.execPath, [door, where], {
       input: JSON.stringify(input),
-      env: { ...process.env, CLAUDE_PROJECT_DIR: '', CLAUDE_PID: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env },
+      env: all,
       encoding: 'utf8',
       timeout: LONGEST.helper * 2,
     });
@@ -109,6 +119,58 @@ function check(folder) {
         call(broken, tool.sample, home);
         const fourth = call(broken, tool.sample, home);
         if (fourth.status !== 0 || fourth.answer !== null) problems.push('after three failures it did not turn itself off');
+      }
+    }
+
+    // A program it starts is missing, or what it fetches cannot be reached.
+    const empty = path.join(temp, 'no-programs');
+    fs.mkdirSync(empty);
+    const preload = path.join(temp, 'no-network.js');
+    fs.writeFileSync(preload, "globalThis.fetch = async () => { throw new TypeError('fetch failed (injected)'); };\n");
+    const dead = 'http://127.0.0.1:9';
+    const cuts = {
+      'a missing program': { PATH: empty },
+      'a failing fetch': {
+        http_proxy: dead, https_proxy: dead, HTTP_PROXY: dead, HTTPS_PROXY: dead, GIT_ALLOW_PROTOCOL: 'none',
+        NODE_OPTIONS: `--require "${preload.replace(/\\/g, '/')}"`,
+      },
+    };
+    const says = answer => answer?.systemMessage || answer?.hookSpecificOutput?.additionalContext || '';
+
+    // The host carries on, whatever the tool does about it.
+    function survives(what, result, usual) {
+      if (result.status !== 0) problems.push(`${what}: exit code ${result.status}`);
+      if (result.garbled) problems.push(`${what}: the host got a reply it cannot read`);
+      if (blocks(result.answer) && !blocks(usual.answer)) problems.push(`${what}: the host was blocked`);
+    }
+
+    for (const [what, env] of Object.entries(cuts)) survives(what, call(copy(), tool.sample, newHome(), env), healthy);
+
+    // A tool that reaches outside must notice both, in a project where it does reach.
+    if (tool.outside) {
+      const project = () => {
+        const to = path.join(temp, `project-${++made}`);
+        for (const [file, text] of Object.entries(tool.outside.files)) {
+          fs.mkdirSync(path.dirname(path.join(to, file)), { recursive: true });
+          fs.writeFileSync(path.join(to, file), text);
+        }
+        return to;
+      };
+      const inside = env => {
+        const dir = project();
+        return call(copy(), { ...tool.sample, cwd: dir }, newHome(), { CLAUDE_PROJECT_DIR: dir, ...env });
+      };
+      const usual = inside({});
+      if (usual.status !== 0 || usual.garbled || !says(usual.answer) || String(usual.answer?.systemMessage).includes('off line')) {
+        problems.push(`outside: the tool does not work there: ${says(usual.answer) || 'it says nothing'}`);
+      }
+      const used = { 'a missing program': tool.reaches.programs.length, 'a failing fetch': tool.reaches.network };
+      for (const [what, env] of Object.entries(cuts)) {
+        if (!used[what]) continue;
+        const result = inside(env);
+        survives(`${what}, outside`, result, usual);
+        if (!says(result.answer)) problems.push(`${what}: the tool says nothing`);
+        else if (says(result.answer) === says(usual.answer)) problems.push(`${what}: the project in outside does not show it`);
       }
     }
 

@@ -29,3 +29,5 @@ If the command itself has `--cidfile` with a full path, and that file was writte
 identifier of that client's container: Docker refuses to start when the file is already there (seen). The watcher could
 then run `docker stop` on it. Commands rarely carry `--cidfile`, and this would give the watcher the power to stop
 containers for the sake of that rare case.
+
+Accepted by the Engineering Manager on 2027-01-01. The note is in disk-guard 0.2.2.

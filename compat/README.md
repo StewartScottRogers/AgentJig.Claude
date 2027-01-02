@@ -8,7 +8,7 @@ Our tools may go off line; they never take Claude Code down. The standard is `St
 | `door.js` | The front door. The host calls only this; it runs the tool as a separate process |
 | `install.js` | Puts a tool into a project, or takes it out again. It writes over and deletes only files that hold a committed text of ours, so run it from a checkout with its history |
 | `hosts.json` | The Claude Code releases we support: the current one and the two before it |
-| `kit.js` | The test kit. It breaks a copy of a tool in each way and checks that the host carries on |
+| `kit.js` | The test kit. It breaks a copy of a tool in each way, takes its programs and network away, and checks that the host carries on. `tool.json` states in `reaches` what the tool starts and fetches, and gives in `outside` a project that shows it |
 | `live/` | The live run, by hand: a real Claude Code with each hook ([README](live/README.md)) |
 | `daily/` | Makes a task when a new Claude Code release is out |
 

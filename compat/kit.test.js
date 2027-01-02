@@ -11,6 +11,7 @@ const { spawnSync } = require('child_process');
 const good = {
   name: 'sample-tool', version: '0.1.0', kind: 'guard', entry: 'entry.js', timeoutMs: 2000,
   testedOn: ['claude-code 2.1.358 on a test'], sample: { tool_input: { command: 'x' } }, needs: ['tool_input.command'],
+  reaches: { programs: [], network: false },
 };
 const works = `const call = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 if (typeof call.tool_input.command !== 'string') throw new Error('the host sent no command');`;
@@ -76,6 +77,30 @@ test('fails a tool that a broken watcher takes down', () => {
   const files = { 'watch.js': '' };
   assert.strictEqual(kit(tool, works, files).status, 0);
   fails(kit(tool, `${works}\nrequire('./watch.js');`, files), /a crashing watcher: the tool no longer works/);
+});
+
+test('fails a tool that does not say what it reaches, or gives no project to show it', () => {
+  fails(kit({ ...good, reaches: undefined }), /reaches must list/);
+  fails(kit({ ...good, reaches: { programs: ['git'], network: false } }), /outside must give a project/);
+});
+
+// A tool that starts git in the project, and says what came of it.
+const starts = silent => `${works}
+const run = require('child_process').spawnSync('git', ['--version']);
+const said = run.error ? ${silent ? "''" : "'git is missing'"} : 'ran';
+if (call.cwd && said) console.log(JSON.stringify({ systemMessage: said }));`;
+
+test('fails a tool that says nothing when its program is missing', () => {
+  const tool = { ...good, reaches: { programs: ['git'], network: false }, outside: { files: { 'a.txt': '' } } };
+  const run = kit(tool, starts(false));
+  assert.strictEqual(run.status, 0, run.stdout);
+  fails(kit(tool, starts(true)), /a missing program: the tool says nothing/);
+});
+
+test('fails a tool that blocks when a fetch fails', () => {
+  const blocksOffline = `${works}
+fetch.toString().includes('injected') && console.log(JSON.stringify({ decision: 'block' }));`;
+  fails(kit(good, blocksOffline), /a failing fetch: the host was blocked/);
 });
 
 test('fails when there is no tool to check', () => {

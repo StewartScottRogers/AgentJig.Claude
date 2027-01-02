@@ -24,7 +24,7 @@ It ends a process only when its parents lead to the session's own Claude Code pr
 
 **Not covered:**
 
-- **A container started by `docker run` goes on running** when the watcher ends the command, and so, it is expected, does one started by `docker compose`. Stop it yourself.
+- **A container started by `docker run` goes on running** when the watcher ends the command, and so, it is expected, does one started by `docker compose`. The note says to check with `docker ps`; stop it yourself.
 - A build started by a shell inside another shell, such as from a script, or left running after its shell has gone. The watcher says that it saw it and leaves it. A build inside a script that no listed command was run before starts no watcher at all.
 - `dotnet` build servers, which can go on working after the `dotnet` command is ended.
 - Gradle and Maven, which run as Java.

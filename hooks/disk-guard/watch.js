@@ -8,6 +8,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { choose } = require('./choose.js');
 const { freeGB } = require('./free.js');
+const { containers } = require('./commands.js');
 const session = require('./session.js');
 
 const [claudePid, name, since] = [Number(process.argv[2]), process.argv[3], Number(process.argv[4])];
@@ -85,7 +86,8 @@ function reading() {
   const ended = still.filter(one => { try { process.kill(one.pid); return true; } catch { return false; } });
   if (ended.length) {
     session.note(input, `${free.toFixed(1)} GB free, under ${rules.stopGB} GB. Ended `
-      + `${ended.map(one => `process ${one.pid} ("${one.command}")`).join(', ')}. Nothing was deleted. Free space before trying again.`);
+      + `${ended.map(one => `process ${one.pid} ("${one.command}")`).join(', ')}. Nothing was deleted. Free space before trying again.`
+      + containers(ended.map(one => one.command)));
   }
 }
 

@@ -167,6 +167,14 @@ test('leaves harmless commands with the same words alone', () => {
   ]) assert.strictEqual(heavy(line, require('./rules.json').heavy), null, line);
 });
 
+test('warns that a container may still run, only where one may', () => {
+  const { containers } = require('./commands');
+  for (const command of ['docker run', 'docker container run', 'docker compose up', 'docker-compose up', 'podman run']) {
+    assert.match(containers(['dotnet build', command]), /may still be running: check with `(docker|podman) ps`/, command);
+  }
+  assert.strictEqual(containers(['docker build', 'docker pull', 'dotnet run', 'cargo run']), '');
+});
+
 test('a good reading clears the count of failures', windows, async () => {
   const s = stage();
   const count = path.join(s.home, 'disk-watch.failures');

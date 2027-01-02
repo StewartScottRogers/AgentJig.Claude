@@ -82,4 +82,10 @@ function heavy(line, rules) {
   return null;
 }
 
-module.exports = { heavy };
+// Ending the client of a container does not stop the container. No Docker call is made here, so this only warns.
+function containers(ended) {
+  const left = ended.map(one => /^(docker|podman)(-compose| compose| (container )?run$)/.exec(one)?.[1]).find(Boolean);
+  return left ? ` A container it started may still be running: check with \`${left} ps\`.` : '';
+}
+
+module.exports = { heavy, containers };

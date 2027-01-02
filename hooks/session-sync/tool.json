@@ -6,6 +6,8 @@
   "timeoutMs": 50000,
   "testedOn": ["claude-code 2.1.358 on Windows 11", "claude-code 2.1.357 on Windows 11", "claude-code 2.1.356 on Windows 11"],
   "sample": { "hook_event_name": "SessionStart", "source": "startup", "cwd": "compat" },
+  "reaches": { "programs": ["sh", "git"], "network": true },
+  "outside": { "files": { "Messages/messages.sh": "cd \"$(dirname \"$0\")\" || exit 2\n[ -d origin.git ] || git init -q --bare origin.git\nif git ls-remote ./origin.git >/dev/null 2>&1; then echo 'the kit: fetched'; else echo 'the kit: GitHub could not be reached'; exit 1; fi\n" } },
   "needs": ["hook_event_name", "cwd"],
   "hook": {
     "event": "SessionStart",
