@@ -113,3 +113,10 @@ The wait was real the whole time (the approval desk). Read from the pane every 5
 | The scheduled checks at 22:59, 23:29 and 23:59 | Mark cleared for about 5 seconds, then back. The agent was working then, so nothing waiting was missed |
 | The finished background task at 22:34 | The same, for about half a minute |
 | A wait that stayed off the list since the line was adopted | None |
+
+### Log to 2027-01-02 02:13
+
+Eleven messages ending with the line were marked from 22:30 on, each rightly, and every clearing by a check or a
+background task was followed by a new mark within 45 seconds. No wait stayed off the list. Logging stopped here.
+The record covers one real wait in one session: it shows little about wrong marks or about questions asked without
+the line.
