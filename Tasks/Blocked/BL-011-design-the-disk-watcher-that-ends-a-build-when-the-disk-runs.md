@@ -30,3 +30,4 @@ Gap finding GF-0001, accepted; "design first".
 - 2027-01-01: Created.
 - 2027-01-01: Backlog -> Doing. Criteria at claim: 67af5ee8 e3007936.
 - 2027-01-01: Doing -> Blocked. Design/disk-watcher.md waits for the Engineering Manager to accept it; the Chief of Staff passes it on.
+- 2027-01-01: First design not accepted (message of 2027-01-02 00:49 UTC). Second version written: the command runs unchanged. Waits for the Engineering Manager.

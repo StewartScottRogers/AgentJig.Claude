@@ -1,62 +1,58 @@
-# Disk watcher: design (BL-011, GF-0001)
+# Disk watcher: design (BL-011, GF-0001), second version
 
 **Status: proposed. Nothing is built until the Engineering Manager accepts it.**
 
-## The problem
-
-The disk guard refuses to start a build under 20 GB free. A build that starts with room and then fills the disk carries on. The rule is to stop under 15 GB.
+The first version wrapped the build in a command of its own. It was refused on 2027-01-01, because a permission rule for `docker build` would not match the wrapped command. Here the command runs unchanged.
 
 ## The proposal
 
-A watcher that **starts the build itself**, so that it knows without guessing which processes are the build:
+When the disk guard lets a listed command through, it starts **one detached watcher for the session**, if none is running. The guard refuses and rewrites nothing that it does not today, and no permission rule is touched.
 
-```
-node hooks/disk-watch/watch.js -- docker build -t x .
-```
+Every 15 seconds the watcher checks the off switches, whether its session still runs, and the free space. Under 15 GB it ends processes, and only those that are **all** of these:
 
-It runs the command as its child, with the same output and exit code, and looks at the free space every 15 seconds. Under 15 GB it ends that child and the processes under it, says what it ended and why, and exits with an error.
+1. Their parents lead, without a gap, to this session's own Claude Code process.
+2. They started after the watcher.
+3. Their command line is on the guard's list, or one of their parents up the chain is such a process.
 
-**How it gets used.** The disk guard already reads every command. With less than 40 GB free, it refuses a listed build or pull that is not run through the watcher, and says how to run it. Above that it changes nothing. The guard looks inside the watcher's command, so under 20 GB it refuses that too.
+A parent counts only if it is older than its child, because Windows gives old process numbers to new processes. The watcher ends each process by number, after checking again that the number and start time are still the same. It never ends anything by name.
 
-## What it ends, and nothing else
+Note what point 1 to 3 mean: it ends **any** listed build of this session, not only the one that started it.
 
-Only the process it started and that process's descendants, found by process number. Never by name, and never another build, a Docker daemon or a build server it did not start.
+## How it says what happened
 
-For `dotnet`, it turns off build servers and node reuse for that one run, so that the work stays under its child.
+A detached process cannot speak to the session. The watcher writes a note, and the guard passes it to Claude with the next command it sees. While a build runs in the foreground there is no next command, so the note arrives when the build has ended, which, if the watcher ended it, is at once.
+
+It says when it ended something, when it could not identify the session, and when it saw a listed process that it could not trace and therefore left alone.
 
 ## Off switches and failure
 
-| When | Then |
+`tools-off`, `off-disk-watch` and `AGENTJIG_OFF=1` are read at every reading; any of them ends the watcher, and it ends nothing else. If it cannot read the free space or the process list, or does not get the session's process number, it ends nothing and says so. It exits when the session's process is gone. After three failures it stays off, as the front door does.
+
+## Tried already (Windows 11, Claude Code 2.1.358)
+
+| Question | Found |
 |---|---|
-| `tools-off`, `off-disk-watch` or `AGENTJIG_OFF=1` | It runs the command and watches nothing |
-| It cannot read the free space, or fails in any other way | The build carries on unwatched, and it says so. It never ends a build because of its own fault |
-| The watcher is ended | The build is ended with it, where the system does so; otherwise it carries on |
+| Does a watcher started by a hook outlive the hook? | Yes |
+| Does it know the session's process? | Yes: `CLAUDE_PID` is set for the hook. The documentation was not seen to promise it |
+| Does it see the session exit? | Yes, within a second |
+| Do parents lead to Claude Code from Bash: a plain command, a subshell, a pipeline, `cmd`, a program started by Node, a background job whose shell stays? | Yes |
+| From PowerShell, a plain command? | Yes |
+| **A `bash -c` inside a `bash -c`?** | **No. The chain breaks** |
+| **A background job whose shell has exited, from Bash (`nohup`) or PowerShell (`Start-Process`)?** | **No. The chain breaks** |
 
-The test kit covers hooks. It gets the same faults for a wrapper: free space unreadable, a crash, a missing file. Each must leave the command running.
+So **a build started from a script that starts another shell, or left running after its shell ends, is not ended.** The watcher says it saw one. It errs towards leaving a build running, never towards ending somebody else's.
 
-## What it costs, and what it does not do
+## Not covered, or not yet proven
 
-- **Permissions.** The command Claude Code sees begins with `node`, so an allow or deny rule written for `docker build` does not match it. The watcher runs only programs on the disk guard's list, but **a deny rule for one of them needs a second rule for the wrapped form.** No rule is changed by installing it.
-- It watches only builds started through it. A build started by a person in another terminal is not seen.
-- Ending a build can leave partial layers and build output. It deletes nothing.
-- A disk that fills faster than 5 GB in 15 seconds can pass the limit before it is seen.
+- `dotnet` build servers are reused between builds and leave the tree. They are **not covered**: ending the `dotnet` command may leave a compiler server working.
+- That ending the `docker` client stops the daemon's work, for a build and for a pull: **to prove** before this counts as working. A build that the daemon goes on with is not ended by this design.
+- The `Monitor` tool, and background commands of the PowerShell tool: **to prove**.
+- A disk that loses more than 5 GB in 15 seconds can pass the limit unseen.
 
-## Other ways, and why not
+## The test kit
 
-| Way | Why not |
-|---|---|
-| The hook rewrites the command to add the watcher | Changes what runs without showing it, and shell quoting makes it easy to get wrong |
-| A background watcher that looks for build processes | It would have to guess which are ours, by name. It could end somebody else's work |
-| Only telling the agent to stop the build | An agent waiting on a build does not see the note until the build ends |
-
-## To prove before it counts as working
-
-- Ending `docker build` and `docker pull` also stops the work in the Docker daemon.
-- No process of a `dotnet build` survives on Windows.
-- The same from Bash and from PowerShell.
+The kit covers what the host calls. The watcher gets the same faults: unreadable free space, unreadable process list, a crash, a missing file. Each must end nothing and leave the guard working. A test with made-up processes shows which are chosen: never one outside the session, older than the watcher, or behind a broken chain.
 
 ## To decide
 
-1. Yes to this design, or not.
-2. 40 GB as the level from which the watcher is required.
-3. The permission cost above. If it is not acceptable, the watcher stays optional and the guard only names it.
+Yes to this design, with the gaps above, or not. The other way to identify a build, reading the session's ID from each process's environment, would survive the broken chains, but needs native Windows calls and reading other processes' memory. It is not proposed.
