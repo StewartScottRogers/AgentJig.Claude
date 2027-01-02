@@ -132,6 +132,41 @@ test('unreadable free space or process list ends nothing, is said, and stops aft
   }
 });
 
+test('sees a build behind shell words and wrappers', () => {
+  const { heavy } = require('./commands');
+  for (const line of [
+    'if true; then docker build .; fi',
+    'for i in a b; do docker pull $i; done',
+    'while read i; do docker pull $i; done < list',
+    'until docker pull x; do sleep 1; done',
+    'if false; then :; elif docker build .; then :; else docker pull x; fi',
+    'timeout 600 docker build .',
+    'timeout -k 5 -s TERM 10m docker build .',
+    'sudo -E docker build .',
+    'sudo -u builder docker build .',
+    '! docker build .',
+    'xargs -n1 docker pull',
+    'cat list | xargs -I{} docker pull {}',
+    'env -u X A=1 nice -n 5 /usr/bin/docker build .',
+  ]) assert.ok(heavy(line, require('./rules.json').heavy), line);
+});
+
+test('leaves harmless commands with the same words alone', () => {
+  const { heavy } = require('./commands');
+  for (const line of [
+    'if true; then docker ps; fi',
+    'for i in a b; do echo docker pull $i; done',
+    'timeout 600 docker images',
+    'sudo -E docker logs build',
+    '! grep -r "docker build" .',
+    'xargs -n1 echo docker pull',
+    'echo then docker build',
+    'echo timeout 5 docker build .',
+    'command -v docker',
+    'which timeout docker',
+  ]) assert.strictEqual(heavy(line, require('./rules.json').heavy), null, line);
+});
+
 test('a good reading clears the count of failures', windows, async () => {
   const s = stage();
   const count = path.join(s.home, 'disk-watch.failures');

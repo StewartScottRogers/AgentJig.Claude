@@ -30,12 +30,41 @@ function commands(line) {
 const withValue = new Set(['--context', '-c', '-H', '--host', '--config', '-l', '--log-level', '-f', '--file',
   '-p', '--project-name', '--project-directory', '--profile', '--builder', '--manifest-path']);
 
+// Shell words that a command can follow.
+const before = new Set(['if', 'then', 'elif', 'else', 'while', 'until', 'do', '!']);
+
+// Programs and builtins that run the command given to them, each with its options that take the next word.
+const wrappers = {
+  sudo: ['-u', '-g', '-h', '-p', '-C', '-D', '-r', '-t', '-T', '-U', '-R', '--user', '--group', '--chdir'],
+  env: ['-u', '-C', '--unset', '--chdir'],
+  nice: ['-n', '--adjustment'],
+  timeout: ['-s', '-k', '--signal', '--kill-after'],
+  xargs: ['-n', '-P', '-I', '-L', '-s', '-a', '-d', '-E', '--max-args', '--max-procs', '--arg-file', '--delimiter'],
+  stdbuf: ['-i', '-o', '-e'],
+  time: [], nohup: [], exec: [], command: [], setsid: [], winpty: [],
+};
+
+const name = word => word.split(/[\\/]/).pop().toLowerCase().replace(/\.(exe|cmd|bat)$/, '');
+
+// Where the program that does the work is, past assignments, shell words and wrappers.
+function start(words) {
+  let i = 0;
+  for (;;) {
+    while (i < words.length && (/^\w+=/.test(words[i]) || before.has(words[i]))) i++;
+    if (i >= words.length || !Object.hasOwn(wrappers, name(words[i]))) return i;
+    const wrapper = name(words[i++]);
+    // `command -v docker` asks where docker is and runs nothing.
+    if (wrapper === 'command' && /^-[vV]$/.test(words[i])) return words.length;
+    while (i < words.length && words[i].startsWith('-')) i += wrappers[wrapper].includes(words[i]) ? 2 : 1;
+    if (wrapper === 'timeout') i++; // how long
+  }
+}
+
 function heavy(line, rules) {
   for (const words of commands(line)) {
-    let i = 0;
-    while (i < words.length && (/^\w+=/.test(words[i]) || ['sudo', 'time', 'env', 'nice', 'nohup', 'exec'].includes(words[i]))) i++;
+    const i = start(words);
     if (i >= words.length) continue;
-    const program = words[i].split(/[\\/]/).pop().toLowerCase().replace(/\.(exe|cmd|bat)$/, '');
+    const program = name(words[i]);
     if (!Object.hasOwn(rules, program)) continue;
     const rest = words.slice(i + 1);
     const plain = [];

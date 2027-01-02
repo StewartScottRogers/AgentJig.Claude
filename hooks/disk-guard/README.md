@@ -10,7 +10,7 @@ From AgentJig.Claude:
 node compat/install.js disk-guard <project folder>
 ```
 
-It copies `compat/` and `hooks/disk-guard/` into the project and adds one `PreToolUse` hook to its `.claude/settings.json`. Nothing else in the settings changes, and running it again only brings the copied files up to date. The project needs Node.js 18.15 or later on the path; without it the guard does nothing and blocks nothing. Commit what it copied and changed.
+It copies `compat/` and `hooks/disk-guard/` into the project and adds one `PreToolUse` hook to its `.claude/settings.json`. Nothing else in the settings changes, and running it again only brings the copied files up to date. It writes over and deletes only files holding a text that AgentJig.Claude has committed: a file of the project under one of those names stops the installation, and a changed one stays when you remove the tool. The project needs Node.js 18.15 or later on the path; without it the guard does nothing and blocks nothing. Commit what it copied and changed.
 
 ## The disk watcher
 
@@ -49,7 +49,7 @@ Delete the file to turn it on again. It works from the next command.
 node compat/install.js disk-guard <project folder> --remove
 ```
 
-Run from AgentJig.Claude, it also deletes the files it copied.
+Run from AgentJig.Claude, it also deletes the files it copied and nobody changed since.
 
 ## When it breaks
 
@@ -58,7 +58,7 @@ It never takes Claude Code down. If it cannot do its job it says so and lets the
 ## What it does not do
 
 - The guard itself does not stop a running build: the watcher does, with the limits above.
-- It reads the command line, not what the command does. A build inside a script, or inside `cmd /c "..."` or `pwsh -c "..."`, is not seen. A line of a here-document that starts like a build command is taken for one.
+- It reads the command line, not what the command does. It looks past `if`, `then`, `do`, `!` and the like, and past `timeout`, `sudo`, `env`, `nice`, `xargs` and a few other such programs. A build inside a script, or inside `cmd /c "..."` or `pwsh -c "..."`, is not seen. A line of a here-document that starts like a build command is taken for one.
 - It protects against an accident, not against somebody who means to get round it.
 
 ## Test it
