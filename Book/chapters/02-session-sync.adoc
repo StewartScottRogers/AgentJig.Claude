@@ -1,0 +1,194 @@
+// Copyright (c) 2027 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0. See ../../LICENSE.txt.
+// Every command block marked "bash" was run, in this order, in an empty folder. Run them again after any change.
+== A start-up step that can fail safely
+
+The second tool runs when a session starts, before you have typed anything. It brings the checkout up to date. It uses
+the front door and the test kit of the last chapter, which are not explained again.
+
+The same versions apply: commit `5b1affb`, `bash` (on Windows, Git Bash), Git, Node.js 26, Claude Code 2.1.358 on
+Windows 11, run on 2027-01-01.
+
+=== The need
+
+Each of the factory's repositories pulls when a session starts. It did so with one line in `.claude/settings.json`:
+
+----
+sh "$CLAUDE_PROJECT_DIR/Messages/messages.sh" sync || true
+----
+
+The `|| true` keeps a failure from disturbing the session. It does so by throwing the failure away. A script that is
+missing or broken looks the same as a script with nothing to do, and the session carries on with an old checkout.
+
+What was wanted: the session still starts whatever happens, and a fault is said.
+
+=== Choosing the tool
+
+A `SessionStart` hook is where the old line already was, so the event stays. The change is to put the front door in
+front of it. The script keeps its work; a small program between them decides what is a fault.
+
+=== Making it
+
+Start from an empty folder.
+
+[source,bash]
+----
+git clone -q https://github.com/StewartScottRogers/AgentJig.Claude.git
+cd AgentJig.Claude
+git checkout -q 5b1affb
+export AGENTJIG_HOME="$PWD/../jig-home"
+----
+
+`Messages/messages.sh` belongs to the factory. The tool asks only that the script accept the word `sync`, so a stand-in
+of one line will do:
+
+[source,bash]
+----
+mkdir -p ../my-project/Messages
+echo 'echo "Updated: 2 new commit(s)."' > ../my-project/Messages/messages.sh
+----
+
+Then ask the hook what Claude Code would ask it. This small function is used for the rest of the chapter:
+
+[source,bash]
+----
+start() {
+  echo '{"hook_event_name":"SessionStart","source":"startup","cwd":"."}' |
+    CLAUDE_PROJECT_DIR="$PWD/../my-project" node compat/door.js hooks/session-sync
+  echo
+}
+start
+----
+
+----
+{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Updated: 2 new commit(s)."}}
+----
+
+What the script printed is now `additionalContext`: Claude reads it as the session begins.
+
+The program in the middle, `hooks/session-sync/sync.js`, has to judge one hard case. A script that cannot reach GitHub
+ends with an error, but nothing is wrong with the tool, and tomorrow it will work. So an exit code of 1 *with* something
+to say is passed on as news:
+
+[source,bash]
+----
+printf 'echo "Could not reach GitHub."\nexit 1\n' > ../my-project/Messages/messages.sh
+start
+----
+
+----
+{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Could not reach GitHub."}}
+----
+
+An error with nothing to say is a fault, and you are told:
+
+[source,bash]
+----
+echo 'exit 1' > ../my-project/Messages/messages.sh
+start
+----
+
+----
+{"systemMessage":"AgentJig session-sync is off line: Error: the sync ended with code 1:. Claude Code works as
+normal. ..."}
+----
+
+The message goes on to say how to update the tool and how to turn it off.
+
+A script that never ends is given 45 seconds, inside the 50 that `tool.json` allows the program and the 60 that the
+settings allow the hook. Each limit is shorter than the one around it, so the innermost one is the one that speaks. This
+block takes 45 seconds:
+
+[source,bash]
+----
+echo 'sleep 120' > ../my-project/Messages/messages.sh
+start
+----
+
+----
+{"systemMessage":"AgentJig session-sync is off line: Error: the sync did not run: spawnSync sh ETIMEDOUT. Claude
+Code works as normal. ..."}
+----
+
+That was the second fault in a row. A third would turn the tool off until it or Claude Code changes. A run that works
+clears the count.
+
+=== Proving it
+
+[source,bash]
+----
+node --test hooks/session-sync/test.js
+node compat/kit.js hooks/session-sync
+----
+
+The seven tests pass, and the kit says `hooks/session-sync: passes`.
+
+Neither shows that Claude Code takes the answer. For that, install it in a folder whose stand-in says something only the
+hook could know, and ask:
+
+[source,bash]
+----
+echo 'echo "The word of the day is marmalade."' > ../my-project/Messages/messages.sh
+node compat/install.js session-sync ../my-project
+(cd ../my-project && claude -p "What is the word of the day? Answer with the word, or NONE." \
+  --model haiku < /dev/null)
+----
+
+The answer was `marmalade`. The word is also in the stand-in script, but Claude opened no file: in a second run that
+listed its steps there was no tool call, and the hook's output held the word.
+
+=== Fitting it
+
+The installer replaces the old line, if it finds it exactly as shown above, and otherwise adds the hook beside what is
+there. These are the settings it leaves:
+
+[source,bash]
+----
+cat ../my-project/.claude/settings.json
+----
+
+----
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/compat/door.js\" \"$CLAUDE_PROJECT_DIR/hooks/session-sync\"",
+            "timeout": 60,
+            "statusMessage": "Pulling the latest changes from GitHub..."
+          }
+        ]
+      }
+    ]
+  }
+}
+----
+
+The warning of the last chapter holds here: the installer overwrites, and removing deletes, a file of yours that has the
+same name as one of its own.
+
+The tool was tried in a second repository before it was finished, and that found two things: the installed hook had lost
+its `statusMessage` line, and the message for a fault did not say that a copy has to be installed again. Both were fixed
+in `5b1affb`.
+
+=== Keeping it
+
+The switches are the ones of the last chapter, with the file `.agentjig/off-session-sync` for this tool alone. With it
+off, nothing pulls when a session starts. Removing it puts the old line back. It does so even in a project that never had the line, as in this one, so look at
+the settings afterwards:
+
+[source,bash]
+----
+node compat/install.js session-sync ../my-project --remove
+cat ../my-project/.claude/settings.json
+----
+
+To update a copy, pull AgentJig.Claude and run the install command again.
+
+=== What it does not do
+
+It runs the script and reports. It does not check that the script did what it said, and it does not pull anything itself.
+A checkout that the script will not touch, because it holds changes, stays as it is. It needs `sh` on the path, as the
+old line did, and now Node.js too: without Node.js nothing is pulled at session start.

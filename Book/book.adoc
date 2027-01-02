@@ -15,3 +15,5 @@ image::cover.svg[Cover of AgentJiggy with the mechanical pig Piggy.Claude,600]
 include::front-matter/preface.adoc[]
 
 include::chapters/01-disk-guard.adoc[]
+
+include::chapters/02-session-sync.adoc[]

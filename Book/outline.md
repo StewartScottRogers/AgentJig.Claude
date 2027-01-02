@@ -8,7 +8,7 @@ Only what AgentJig.Claude ships gets a chapter, and the chapter is written after
 | Order | Build | Need | Tool | State on 2027-01-01 |
 |---|---|---|---|---|
 | 1 | Stop a build before the disk fills | C: fell to 3 GB twice in a day | Disk guard (a `PreToolUse` hook), behind the front door, proved with the test kit | In factory use; chapter written (`chapters/01-disk-guard.adoc`) |
-| 2 | A start-up step that can fail safely | Every session pulls its repository through a hook that says nothing useful when it fails | The session-start sync behind the front door | Used in AgentJig.Claude; installed here |
+| 2 | A start-up step that can fail safely | Every session pulls its repository through a hook that says nothing useful when it fails | The session-start sync behind the front door | Chapter written (`chapters/02-session-sync.adoc`) |
 | 3 | An approval an agent cannot write | Approvals were pasted into nine sessions, and a repository cannot tell they are Stewart's | Approval desk | A design only; waits for Stewart |
 
 - Build 1 carries the front door and the test kit, which the compatibility standard says get a chapter. Later builds
