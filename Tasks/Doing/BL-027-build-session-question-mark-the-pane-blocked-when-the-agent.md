@@ -20,8 +20,8 @@ Design/session-question.md, accepted with six conditions on 2027-01-01. Proof 1 
 
 ## Acceptance criteria
 
-- [ ] The second design, or another, is accepted.
-- [ ] The tool meets the Engineering Manager's six conditions and passes the kit.
+- [x] The second design, or another, is accepted.
+- [x] The tool meets the Engineering Manager's six conditions and passes the kit.
 - [ ] Its trial in one real session is recorded.
 
 ## Notes
@@ -30,3 +30,4 @@ Design/session-question.md, accepted with six conditions on 2027-01-01. Proof 1 
 
 - 2027-01-01: Created.
 - 2027-01-01: Backlog -> Blocked. Proof 1 failed on 2027-01-01; the second design waits for the Engineering Manager.
+- 2027-01-01: Blocked -> Doing. Second design accepted on 2027-01-01. Criteria at claim: a6aa663d b635d87a 99199b57.

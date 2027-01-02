@@ -35,6 +35,9 @@ jobs:
       - name: Test the session sync
         run: node --test hooks/session-sync/test.js
 
+      - name: Test the session question mark
+        run: node --test hooks/session-question/test.js
+
       - name: Test installing into a second repository
         run: node --test compat/install.test.js
 

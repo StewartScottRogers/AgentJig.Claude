@@ -8,7 +8,8 @@
 // A tool's tool.json has: name (its folder's name), version, kind (guard or helper), entry, timeoutMs, testedOn,
 // sample (a host input that makes it do its work), needs (the fields of that input it cannot work without) and reaches
 // ({ programs, network }: what it starts by name and whether it fetches). A tool that reaches outside also has outside
-// ({ files }): a project in which the sample makes it do so.
+// ({ files }): a project in which the sample makes it do so. It may add variables (env, where {project} is that folder)
+// and, for a tool that says nothing when all is well, the file that its doing so writes there.
 
 const fs = require('fs');
 const os = require('os');
@@ -71,7 +72,9 @@ function check(folder) {
   // Calls the tool as the host does.
   function call(where, input, home, env = {}) {
     const started = Date.now();
-    const all = { ...process.env, CLAUDE_PROJECT_DIR: '', CLAUDE_PID: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env };
+    // Nothing of a herdr this may be run in: a tool under test must not touch the real pane.
+    const outer = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('HERDR')));
+    const all = { ...outer, CLAUDE_PROJECT_DIR: '', CLAUDE_PID: '', AGENTJIG_OFF: '', AGENTJIG_HOME: home, LOCALAPPDATA: home, ...env };
     // Windows spells it Path.
     if (env.PATH !== undefined) for (const key of Object.keys(all)) if (key !== 'PATH' && key.toUpperCase() === 'PATH') delete all[key];
     const run = spawnSync(process.execPath, [door, where], {
@@ -156,12 +159,17 @@ function check(folder) {
         }
         return to;
       };
+      const { writes } = tool.outside;
       const inside = env => {
         const dir = project();
-        return call(copy(), { ...tool.sample, cwd: dir }, newHome(), { CLAUDE_PROJECT_DIR: dir, ...env });
+        const own = Object.fromEntries(Object.entries(tool.outside.env || {})
+          .map(([key, value]) => [key, value.replaceAll('{project}', dir.replace(/\\/g, '/'))]));
+        const result = call(copy(), { ...tool.sample, cwd: dir }, newHome(), { CLAUDE_PROJECT_DIR: dir, ...own, ...env });
+        return { ...result, wrote: Boolean(writes) && fs.existsSync(path.join(dir, writes)) };
       };
       const usual = inside({});
-      if (usual.status !== 0 || usual.garbled || !says(usual.answer) || String(usual.answer?.systemMessage).includes('off line')) {
+      const did = writes ? usual.wrote : says(usual.answer);
+      if (usual.status !== 0 || usual.garbled || !did || String(usual.answer?.systemMessage).includes('off line')) {
         problems.push(`outside: the tool does not work there: ${says(usual.answer) || 'it says nothing'}`);
       }
       const used = { 'a missing program': tool.reaches.programs.length, 'a failing fetch': tool.reaches.network };
@@ -170,7 +178,7 @@ function check(folder) {
         const result = inside(env);
         survives(`${what}, outside`, result, usual);
         if (!says(result.answer)) problems.push(`${what}: the tool says nothing`);
-        else if (says(result.answer) === says(usual.answer)) problems.push(`${what}: the project in outside does not show it`);
+        else if (says(result.answer) === says(usual.answer) || result.wrote) problems.push(`${what}: the project in outside does not show it`);
       }
     }
 

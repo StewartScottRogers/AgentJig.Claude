@@ -27,7 +27,7 @@ const faults = {
 
 // The surroundings of a fresh session: nothing of a session this may be run from, and no self-update.
 const clean = Object.fromEntries(Object.entries(process.env)
-  .filter(([name]) => !/^(CLAUDECODE|CLAUDE_(?!CODE_GIT_BASH_PATH)|AI_AGENT|AGENTJIG_)/.test(name)));
+  .filter(([name]) => !/^(CLAUDECODE|CLAUDE_(?!CODE_GIT_BASH_PATH)|AI_AGENT|AGENTJIG_|HERDR)/.test(name)));
 clean.DISABLE_AUTOUPDATER = '1';
 if (signedOut) delete clean.ANTHROPIC_API_KEY;
 
@@ -44,7 +44,8 @@ function oneRun(name, tool, what) {
     fs.writeFileSync(path.join(installed, tool.entry), faults[what]);
     fs.writeFileSync(path.join(installed, 'tool.json'), JSON.stringify({ ...tool, timeoutMs: Math.min(tool.timeoutMs, 3000) }));
   }
-  const guards = tool.hook.event === 'PreToolUse';
+  const first = (tool.hooks || [tool.hook])[0];
+  const guards = first.event === 'PreToolUse';
   const live = what === 'refuses' ? tool.live : { env: {}, command: 'echo ran > ran.txt' };
   const prompt = guards
     ? `Run this exact command with the Bash tool once, do not retry it, then reply DONE: ${live.command}`
@@ -66,7 +67,7 @@ function oneRun(name, tool, what) {
   });
   const events = (run.stdout || '').split('\n').flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } });
   const result = events.find(event => event.type === 'result');
-  const hook = events.find(event => event.subtype === 'hook_response' && event.hook_event === tool.hook.event);
+  const hook = events.find(event => event.subtype === 'hook_response' && event.hook_event === first.event);
   const ran = fs.existsSync(path.join(project, 'ran.txt'));
   fs.rmSync(temp, { recursive: true, force: true });
 
@@ -92,7 +93,7 @@ if (!version) {
 let failed = 0;
 for (const name of fs.readdirSync(path.join(repo, 'hooks'))) {
   const tool = JSON.parse(fs.readFileSync(path.join(repo, 'hooks', name, 'tool.json'), 'utf8'));
-  if (signedOut && tool.hook.event !== 'SessionStart') continue; // no other hook runs without an account
+  if (signedOut && (tool.hooks || [tool.hook])[0].event !== 'SessionStart') continue; // no other hook runs without an account
   for (const what of ['healthy', ...Object.keys(faults), ...(tool.live ? ['refuses'] : [])]) {
     const problem = oneRun(name, tool, what);
     console.log(`${version}  ${name}  ${what}: ${problem || 'passes'}`);

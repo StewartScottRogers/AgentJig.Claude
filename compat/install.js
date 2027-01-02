@@ -6,8 +6,9 @@
 //
 // It writes over, or deletes, only a file that is ours: one with the text of a version that AgentJig.Claude has
 // committed. Anything else under our names stops an installation and is left by a removal.
-// It changes only this tool's entries in .claude/settings.json. A tool.json has `hook`: event, matcher, timeout and,
-// when the tool stands in for a command that was there before, `instead`, which removing it puts back.
+// It changes only this tool's entries in .claude/settings.json. A tool.json has `hook`, or `hooks` for more than one:
+// event, matcher, timeout and, when the tool stands in for a command that was there before, `instead`, which removing
+// it puts back.
 
 const fs = require('fs');
 const path = require('path');
@@ -43,7 +44,6 @@ function isOurText(file, to) {
 
 function main(name, project, remove) {
   const tool = JSON.parse(fs.readFileSync(path.join(here, 'hooks', name, 'tool.json'), 'utf8'));
-  const { event, matcher, timeout, statusMessage, instead } = tool.hook;
   const target = path.resolve(project);
   if (!fs.statSync(target).isDirectory()) throw new Error(`${project} is not a folder`);
   const settingsFile = path.join(target, '.claude', 'settings.json');
@@ -51,11 +51,8 @@ function main(name, project, remove) {
   const settings = before ? JSON.parse(before) : {};
   const command = `node "$CLAUDE_PROJECT_DIR/compat/door.js" "$CLAUDE_PROJECT_DIR/hooks/${name}"`;
   const mine = hook => String(hook.command).includes(`/hooks/${name}"`);
-  const was = hook => instead && hook.command === instead.command;
-
-  const groups = settings.hooks?.[event] || [];
-  const present = groups.some(group => group.hooks.some(mine));
-  const ours = { type: 'command', command, timeout, ...(statusMessage && { statusMessage }) };
+  const hooks = tool.hooks || [tool.hook];
+  const present = hooks.some(({ event }) => (settings.hooks?.[event] || []).some(group => group.hooks.some(mine)));
 
   if (!remove) {
     const copy = files(name);
@@ -71,23 +68,31 @@ function main(name, project, remove) {
       fs.mkdirSync(path.dirname(to), { recursive: true });
       fs.copyFileSync(path.join(here, file), to);
     }
-    if (present) {
-      // An older copy of our entry is brought up to date.
-      for (const group of groups) group.hooks = group.hooks.map(hook => (mine(hook) ? ours : hook));
-    } else {
-      const old = groups.find(group => group.hooks.some(was));
-      if (old) old.hooks = old.hooks.map(hook => (was(hook) ? ours : hook));
-      else groups.push({ matcher, hooks: [ours] });
-    }
-  } else if (present) {
-    for (const group of groups) {
-      group.hooks = group.hooks.flatMap(hook => (mine(hook) ? (instead ? [instead] : []) : [hook]));
-    }
   }
 
-  const kept = groups.filter(group => group.hooks.length);
-  settings.hooks = { ...settings.hooks, [event]: kept };
-  if (!kept.length) delete settings.hooks[event];
+  for (const { event, matcher, timeout, statusMessage, instead } of hooks) {
+    const groups = settings.hooks?.[event] || [];
+    const has = groups.some(group => group.hooks.some(mine));
+    const was = hook => instead && hook.command === instead.command;
+    const ours = { type: 'command', command, timeout, ...(statusMessage && { statusMessage }) };
+    if (!remove) {
+      if (has) {
+        // An older copy of our entry is brought up to date.
+        for (const group of groups) group.hooks = group.hooks.map(hook => (mine(hook) ? ours : hook));
+      } else {
+        const old = groups.find(group => group.hooks.some(was));
+        if (old) old.hooks = old.hooks.map(hook => (was(hook) ? ours : hook));
+        else groups.push({ matcher, hooks: [ours] });
+      }
+    } else if (has) {
+      for (const group of groups) {
+        group.hooks = group.hooks.flatMap(hook => (mine(hook) ? (instead ? [instead] : []) : [hook]));
+      }
+    }
+    const kept = groups.filter(group => group.hooks.length);
+    settings.hooks = { ...settings.hooks, [event]: kept };
+    if (!kept.length) delete settings.hooks[event];
+  }
   if (!Object.keys(settings.hooks).length) delete settings.hooks;
   if (JSON.stringify(settings) !== JSON.stringify(before ? JSON.parse(before) : {})) {
     fs.mkdirSync(path.dirname(settingsFile), { recursive: true });

@@ -97,6 +97,17 @@ test('fails a tool that says nothing when its program is missing', () => {
   fails(kit(tool, starts(true)), /a missing program: the tool says nothing/);
 });
 
+test('takes the written file as the sign of a tool that is silent when all is well', () => {
+  const tool = { ...good, reaches: { programs: ['git'], network: false }, outside: { files: { 'a.txt': '' }, writes: 'done' } };
+  const quiet = `${works}
+const run = require('child_process').spawnSync('git', ['--version']);
+if (call.cwd && run.error) console.log(JSON.stringify({ systemMessage: 'git is missing' }));
+else if (call.cwd) require('fs').writeFileSync(require('path').join(call.cwd, 'done'), '');`;
+  const run = kit(tool, quiet);
+  assert.strictEqual(run.status, 0, run.stdout);
+  fails(kit(tool, works), /outside: the tool does not work there/);
+});
+
 test('fails a tool that blocks when a fetch fails', () => {
   const blocksOffline = `${works}
 fetch.toString().includes('injected') && console.log(JSON.stringify({ decision: 'block' }));`;

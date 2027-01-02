@@ -1,0 +1,58 @@
+{
+  "name": "session-question",
+  "version": "0.1.0",
+  "kind": "helper",
+  "entry": "ask.js",
+  "timeoutMs": 5000,
+  "testedOn": [
+    "claude-code 2.1.358 on Windows 11",
+    "claude-code 2.1.357 on Windows 11",
+    "claude-code 2.1.356 on Windows 11"
+  ],
+  "sample": {
+    "hook_event_name": "Stop",
+    "cwd": "compat",
+    "last_assistant_message": "Shall I go on?"
+  },
+  "needs": [
+    "hook_event_name",
+    "last_assistant_message"
+  ],
+  "reaches": {
+    "programs": [
+      "herdr"
+    ],
+    "network": false
+  },
+  "outside": {
+    "files": {
+      "herdr.js": "if (require('path').basename(process.argv[1] || '') === 'pane') {\n  require('fs').writeFileSync(__dirname + '/called', process.argv.slice(2).join(' '));\n  process.exit(0);\n}\n"
+    },
+    "env": {
+      "HERDR_ENV": "1",
+      "HERDR_PANE_ID": "kit:p1",
+      "HERDR_BIN_PATH": "node",
+      "NODE_OPTIONS": "--require \"{project}/herdr.js\""
+    },
+    "writes": "called"
+  },
+  "hooks": [
+    {
+      "event": "SessionStart",
+      "matcher": "startup|resume|clear",
+      "timeout": 10
+    },
+    {
+      "event": "Stop",
+      "timeout": 10
+    },
+    {
+      "event": "UserPromptSubmit",
+      "timeout": 10
+    },
+    {
+      "event": "SessionEnd",
+      "timeout": 10
+    }
+  ]
+}

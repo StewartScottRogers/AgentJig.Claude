@@ -73,3 +73,20 @@ The same tool and conditions, but it calls `herdr pane report-metadata <pane> --
   pane with the token under "Waiting on Stewart": a change in AgentJig.Herdr.
 - A popup is possible with `herdr notification show`. Not proposed: ask for it if the list is not enough.
 - Not tried: whether a mark stays after the session ends. The life limit covers it, and `SessionStart` clears it.
+
+## Proofs of the second design, 2027-01-01
+
+| Proof | Result |
+|---|---|
+| A mark shows in `agent list` and clears | Yes, herdr 0.9.5 with Claude Code 2.1.358 |
+| 2: a turn that starts without a prompt does not stay asking | It clears when that turn ends. While the turn runs, the earlier mark is still there |
+| A killed session's pane is not left listed as asking | Not listed. The pane keeps the token until the next session there clears it, or 24 hours |
+| 4: the last message arrives on the supported releases | Yes: 2.1.358, 2.1.357, 2.1.356 |
+| herdr 0.9.3, 0.9.4, 0.9.5 | Each takes the mark, clears it and lets it expire |
+
+## Trial in one real session
+
+Installed in AgentJig.Claude on 2027-01-01. Each marking is judged by hand; no message is copied.
+
+| Turn | Marked | Right? |
+|---|---|---|
