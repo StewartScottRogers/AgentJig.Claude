@@ -187,6 +187,8 @@ Resumed on 2027-01-02, in a new session. The desk wait carried the line once, in
 | A second finished background task (a new message), without the line | no | still there after the one before, and while this turn ran | Right |
 | A background task stopped for low memory, without the line | no | still there after the one before, and while this turn ran | Right |
 | A scheduled message check with a finished background task, without the line | no | still there after the one before, and while this turn ran | Right |
+| Background tasks finished (a new message and a watched run), without the line | no | there at the next check (read then, not in the turn) | Right |
+| A scheduled message check, without the line | no | still there after the one before, and while this turn ran | Right |
 
 **Parked on 2027-01-02** for the wind-down Stewart directed. Built and proven: 0.2.1, installed in this repository only.
 Left to do: the record of at least 20 turns without the line (2 recorded here, both with it), then the Engineering
