@@ -1,9 +1,9 @@
 ---
 title: The disk guard does not see a build in a loop, an if block, or after timeout
-status: proposed
+status: accepted
 area: extensions
 severity: High
-tasks:
+tasks: BL-015
 ---
 
 The guard should refuse these with under 20 GB free, and lets them through, without a watcher:

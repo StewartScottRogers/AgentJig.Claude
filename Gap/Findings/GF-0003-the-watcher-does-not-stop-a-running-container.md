@@ -1,9 +1,9 @@
 ---
 title: The disk watcher cannot stop a container started by docker run
-status: proposed
+status: accepted
 area: extensions
 severity: Medium
-tasks:
+tasks: BL-016
 ---
 
 Ending the Docker client stops a build and a pull. It does not stop a container: the daemon runs it on. `docker run` and

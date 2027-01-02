@@ -1,9 +1,9 @@
 ---
 title: The installer overwrites a project's own file of the same name, and removing deletes it
-status: proposed
+status: accepted
 area: extensions
 severity: High
-tasks:
+tasks: BL-014
 ---
 
 `compat/install.js` copies into `compat/` and `hooks/<tool>/` without looking at what is there.
