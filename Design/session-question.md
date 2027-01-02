@@ -177,6 +177,13 @@ With 0.2.1 live:
 | A scheduled message check, 2027-01-02 | the desk wait, by the line | stayed | Right |
 | A finished background task, 2027-01-02 (the wind-down message) | the desk wait, by the line | stayed | Right |
 
+Resumed on 2027-01-02, in a new session. The desk wait carried the line once, in the first report; turns after it leave the line out.
+
+| Turn | Asked | Mark | Right? |
+|---|---|---|---|
+| The first report after resuming, with the line | yes, the desk wait | marked (read in the next turn) | Right |
+| A scheduled message check, without the line | no | stayed while the turn ran | Right |
+
 **Parked on 2027-01-02** for the wind-down Stewart directed. Built and proven: 0.2.1, installed in this repository only.
 Left to do: the record of at least 20 turns without the line (2 recorded here, both with it), then the Engineering
 Manager's judgement. First on return: check this session's pane shows the mark when the approval desk is asked.
