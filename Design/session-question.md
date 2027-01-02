@@ -51,3 +51,25 @@ If 1 or 3 fails, the tool is not built this way and the answer comes back here.
 A session outside herdr; an agent other than Claude Code; a turn stopped with Esc, which fires no `Stop`.
 
 Source: [Claude Code hooks](https://code.claude.com/docs/en/hooks), read 2027-01-01.
+
+Accepted by the Engineering Manager on 2027-01-01, with six conditions (message of 2027-01-02 04:33 UTC); built in BL-027.
+
+## Trial of 2027-01-01: proof 1 fails
+
+In a pane made for it, with herdr 0.9.5: `pane report-agent ... --state blocked` exits 0 and the pane stays `idle` or
+`done`, both with `--agent claude` and with a name of our own. herdr takes Claude Code's state from the screen. As the
+design says, it is not built this way.
+
+## Second design, proposed: mark the pane, do not change its state
+
+The same tool and conditions, but it calls `herdr pane report-metadata <pane> --source agentjig:question` with
+`--token asks=yes --state-label "idle=asks you" --state-label "done=asks you"`, and clears both.
+
+- Seen in the trial: the token and the labels appear in `herdr agent list`, which AgentJig.Herdr's panel reads; clearing
+  removes them; with `--ttl-ms` they go away by themselves.
+- So a mark is given a life (proposed: 12 hours), and switching the tool off cannot leave one for good. The README gives
+  the command that clears it at once.
+- herdr's state, waits and notifications do not change, and its own integration is untouched. The panel has to list a
+  pane with the token under "Waiting on Stewart": a change in AgentJig.Herdr.
+- A popup is possible with `herdr notification show`. Not proposed: ask for it if the list is not enough.
+- Not tried: whether a mark stays after the session ends. The life limit covers it, and `SessionStart` clears it.

@@ -1,0 +1,32 @@
+---
+id: BL-027
+title: Build session-question: mark the pane blocked when the agent asks
+priority: Normal
+assignee: Claude
+depends-on: []
+touches: [hooks/session-question, compat]
+created: 2027-01-01
+completed:
+---
+# BL-027: Build session-question: mark the pane blocked when the agent asks
+
+## Goal
+
+A hook marks a herdr pane when its agent asks a question.
+
+## Context
+
+Design/session-question.md, accepted with six conditions on 2027-01-01. Proof 1 failed, so a second design waits.
+
+## Acceptance criteria
+
+- [ ] The second design, or another, is accepted.
+- [ ] The tool meets the Engineering Manager's six conditions and passes the kit.
+- [ ] Its trial in one real session is recorded.
+
+## Notes
+
+## Log
+
+- 2027-01-01: Created.
+- 2027-01-01: Backlog -> Blocked. Proof 1 failed on 2027-01-01; the second design waits for the Engineering Manager.
