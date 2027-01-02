@@ -54,6 +54,18 @@ test('tells a question from a report', () => {
   ]) assert.strictEqual(asks(message), false, message);
 });
 
+// Found by the Engineering Manager on 2027-01-02. These hold what the rule does today, which is wrong: a change to the
+// rule that mends one moves it to the test above.
+test('gets these wrong today', () => {
+  for (const message of [
+    '1. Keep it.\n2. Drop it.\n\nReply with a number.',
+    'Type one of these:\n\n- `yes`\n- `no`',
+    'I need your yes before I publish.',
+    'Shall I publish it?\n\nThe build is ready.\n\nNothing else changed.',
+  ]) assert.strictEqual(asks(message), false, `waiting, and not marked: ${message}`);
+  assert.strictEqual(asks('## What changed?\n\nThe limit is now 20 GB.'), true, 'not waiting, and marked');
+});
+
 test('marks a pane that asks, for 24 hours, and returns nothing', () => {
   const run = hook(stop('Shall I go on?'));
   assert.match(run.called, /^report-metadata t:p1 --source agentjig:question --token asks=yes /);

@@ -6,6 +6,8 @@ Claude Code hooks that mark a [herdr](https://herdr.dev) pane when the agent's l
 
 A question mark at the end of a sentence in one of the last two paragraphs, or a line starting `Waiting on you:`. Code, quotations and signature lines do not count. It is a rule about words, so it is sometimes wrong.
 
+**Wrong today.** These wait and are not marked: numbered choices ending "Reply with a number.", "Type one of these:" with a list, "I need your yes before I publish.", and a question followed by two more paragraphs. This does not wait and is marked: a rhetorical "What changed?" heading.
+
 - A question to anyone counts, not only one to Stewart.
 - A later turn with no question clears the mark, also when the earlier question was never answered.
 - A mark goes away by itself after 24 hours.

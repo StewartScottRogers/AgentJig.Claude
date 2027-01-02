@@ -120,3 +120,28 @@ Eleven messages ending with the line were marked from 22:30 on, each rightly, an
 background task was followed by a new mark within 45 seconds. No wait stayed off the list. Logging stopped here.
 The record covers one real wait in one session: it shows little about wrong marks or about questions asked without
 the line.
+
+## Can a hook tell a typed prompt from one nobody typed? (looked into on 2027-01-02, nothing built)
+
+Asked for by the Engineering Manager. Seen in a throwaway session, Claude Code 2.1.358, by recording what the hooks got.
+
+| Prompt | What `UserPromptSubmit` receives | Can be told apart |
+|---|---|---|
+| Typed | `prompt` is the text. No field says who sent it | |
+| Finished background task | `prompt` starts with `<task-notification>` | Yes, by its start |
+| Scheduled (`CronCreate`) | `prompt` is the scheduled text, nothing else | Yes, indirectly: the `Stop` before it lists `session_crons` with their prompts |
+
+So it can be done: at `Stop`, keep a hash of each scheduled prompt; at `UserPromptSubmit`, treat a prompt as nobody's if
+it starts with `<task-notification>` or matches a hash. Such a turn would then neither clear the mark when it starts nor
+when it ends asking nothing. That last part **changes condition 1**, which was written so that an unprompted turn cannot
+leave a report standing; with a mark that expires, that risk is smaller. Limits: the start of a notification is not a
+documented field and could change with a release; a person typing exactly a scheduled prompt counts as the schedule;
+messages from another session were not tried.
+
+## Record of turns ending without the line
+
+Asked for by the Engineering Manager on 2027-01-02: at least 20, each with whether it asked and whether it was marked.
+While the approval desk waits, every message here ends with the line, so there are none to count yet.
+
+| Turn | Asked something | Marked | Right? |
+|---|---|---|---|
