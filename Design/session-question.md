@@ -1,0 +1,53 @@
+# Mark a session blocked when its agent asks a question
+
+For AgentJig.Herdr's GF-0002. Proposed 2027-01-01 by the AgentJig Software Engineer; nothing is built.
+
+## Proposed
+
+One tool, `hooks/session-question/`, behind the front door. It reads no screen and no transcript file.
+
+| Claude Code event | The tool does |
+|---|---|
+| `Stop` | Looks at `last_assistant_message`, which the event carries. If it asks something, reports the pane `blocked` |
+| `UserPromptSubmit`, `SessionStart`, `SessionEnd` | Takes its own report back |
+
+It reports with `herdr pane report-agent <HERDR_PANE_ID> --source agentjig:question --agent claude --state blocked`, and
+takes it back with `herdr pane release-agent` under the same source, so herdr's own integration is not touched. Outside
+herdr (`HERDR_ENV` is not `1`) it does nothing.
+
+**A message asks something** when, leaving out a signature line, either:
+- one of its last two paragraphs has a sentence ending in `?` outside code and quotations, or
+- it has a line starting `Waiting on you:`. The agent can write this when it waits without a question, as in "Type one of
+  these".
+
+This is a rule about words, so it will sometimes be wrong both ways. A closing "Shall I go on?" counts. A request with no
+question mark and no `Waiting on you:` line does not.
+
+**Privacy.** The message is looked at in memory only. Nothing of it is stored, and nothing of it goes to herdr beyond
+"asked a question".
+
+**Questions asked in a dialog** (`AskUserQuestion`) are left out: herdr is expected to show them already. If the trial
+shows that it does not, they come back as a change to this design.
+
+## Compatibility
+
+A helper, 5 seconds at most, off after three failures, with the usual off switches. `tool.json` states that it starts
+`herdr` and fetches nothing. Two things in our own code grow first: the installer and `tool.json` take more than one hook
+for a tool, and the kit's `outside` project can set variables, to stand a fake `herdr` in.
+
+## To prove before it is marked ready
+
+Each in a pane made for the trial, never in a working session:
+1. A report from a second source shows `blocked`, and releasing it gives herdr's own state back.
+2. A turn that starts without a prompt (a finished background task) does not stay `blocked`. If it does, the tool also
+   releases on `PreToolUse`, but only when it has a report standing, and the cost of that hook is measured and reported.
+3. Herdr takes the report back, or drops it, when the session is killed and no `SessionEnd` fires.
+4. `last_assistant_message` arrives on all three supported releases.
+
+If 1 or 3 fails, the tool is not built this way and the answer comes back here.
+
+## Not covered
+
+A session outside herdr; an agent other than Claude Code; a turn stopped with Esc, which fires no `Stop`.
+
+Source: [Claude Code hooks](https://code.claude.com/docs/en/hooks), read 2027-01-01.
