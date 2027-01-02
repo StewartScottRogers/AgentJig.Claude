@@ -175,3 +175,8 @@ With 0.2.1 live:
 | Turn | Asked | Mark while the turn ran | Right? |
 |---|---|---|---|
 | A scheduled message check, 2027-01-02 | the desk wait, by the line | stayed | Right |
+| A finished background task, 2027-01-02 (the wind-down message) | the desk wait, by the line | stayed | Right |
+
+**Parked on 2027-01-02** for the wind-down Stewart directed. Built and proven: 0.2.1, installed in this repository only.
+Left to do: the record of at least 20 turns without the line (2 recorded here, both with it), then the Engineering
+Manager's judgement. First on return: check this session's pane shows the mark when the approval desk is asked.
