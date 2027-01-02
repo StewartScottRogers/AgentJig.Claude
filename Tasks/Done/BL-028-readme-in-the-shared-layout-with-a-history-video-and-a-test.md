@@ -6,7 +6,7 @@ assignee: Claude
 depends-on: []
 touches: [README.md, .github/workflows/gource.yml]
 created: 2027-01-02
-completed:
+completed: 2027-01-02
 ---
 # BL-028: README in the shared layout, with a history video and a test badge
 
@@ -20,11 +20,11 @@ Stewart, 2027-01-02, relayed by the Chief of Staff: every README in one layout, 
 
 ## Acceptance criteria
 
-- [ ] README.md has the ten headings of the layout in its order.
-- [ ] Every command README.md prints has been run.
-- [ ] The Licence section keeps the wording the README had.
-- [ ] A run of the Gource workflow publishes the GIF and the video to the gource branch, and the README's addresses for them answer.
-- [ ] The test badge is the Check workflow's own.
+- [x] README.md has the ten headings of the layout in its order.
+- [x] Every command README.md prints has been run.
+- [x] The Licence section keeps the wording the README had.
+- [x] A run of the Gource workflow publishes the GIF and the video to the gource branch, and the README's addresses for them answer.
+- [x] The test badge is the Check workflow's own.
 
 ## Notes
 
@@ -32,3 +32,4 @@ Stewart, 2027-01-02, relayed by the Chief of Staff: every README in one layout, 
 
 - 2027-01-02: Created.
 - 2027-01-02: Backlog -> Doing. Criteria at claim: 4e16b6b7 5d7816c4 22317c1d d3351ab6 247b3c48.
+- 2027-01-02: Doing -> Done. README has the shared layout; the Gource workflow publishes the video and GIF to the gource branch; the Check badge reads passing.
